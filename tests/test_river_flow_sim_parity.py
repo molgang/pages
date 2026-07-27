@@ -23,11 +23,17 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 SIM = ROOT / "web" / "river-flow-sim.js"
 NODE = shutil.which("node")
-PY_ROOT = Path("/media/knight2/EDS2/projects/molgang-web/simulation/viscosity_lab")
+# vendor/physics is the molgang/physics submodule (extracted from
+# febuz/molgang-web simulation/viscosity_lab, history preserved) — pinned by
+# .gitmodules, portable across machines and CI, unlike the previous hardcoded
+# absolute path to a local checkout (which silently skipped this test on any
+# machine other than the one that wrote it, CI included).
+PY_ROOT = ROOT / "vendor" / "physics"
 
 pytestmark = pytest.mark.skipif(
-    NODE is None or not PY_ROOT.exists(),
-    reason="node or the Python river_flow authority is not available")
+    NODE is None or not (PY_ROOT / "river_flow.py").exists(),
+    reason="node or the molgang/physics submodule is not checked out "
+           "(run: git submodule update --init)")
 
 # Identical scenario for both sides: a 500 m reach, one creek, run for
 # 300 s, then check the sediment/deposit response of a channel widening.

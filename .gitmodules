@@ -1,0 +1,3 @@
+[submodule "vendor/physics"]
+	path = vendor/physics
+	url = /media/knight2/EDS2/tmp/claude-code/claude-1000/-home-knight2/807710fb-0188-481a-a427-21b3f54991da/scratchpad/molgang-physics-extract/src
