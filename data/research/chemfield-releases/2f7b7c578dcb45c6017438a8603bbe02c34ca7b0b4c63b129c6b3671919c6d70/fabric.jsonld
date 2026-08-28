@@ -1,0 +1,415 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "debug-score": "knit:debugScore",
+    "deploy-location": "knit:deployLocation",
+    "dst": {
+      "@id": "knit:dst",
+      "@type": "@id"
+    },
+    "edges": "knit:edges",
+    "id": "@id",
+    "knit": "did:dkg:knitweb#",
+    "label": {
+      "@container": "@set",
+      "@id": "rdfs:label"
+    },
+    "metadata": "knit:metadata",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "record": "knit:record",
+    "rel": "knit:rel",
+    "reputation": "knit:reputation",
+    "src": {
+      "@id": "knit:src",
+      "@type": "@id"
+    },
+    "type": "@type",
+    "weight": "knit:weight"
+  },
+  "@graph": [
+    {
+      "edges": [
+        {
+          "dst": "bafyreifo4cosos52qfhpodjw7orpjiixgmzcta5n2hhhzbjcqv3sjhpl2q",
+          "rel": "has-object",
+          "type": "KnitwebWebEdge",
+          "weight": 1
+        },
+        {
+          "dst": "bafyreic55mhkeppltcfc7zfcx2ie7cjumadokalhecanec5uomdiksxaii",
+          "rel": "has-subject",
+          "type": "KnitwebWebEdge",
+          "weight": 1
+        }
+      ],
+      "id": "bafyreia2ierbbl5p4362qdl74nrogbxquhtyvreuiyhzgzgwjtszg5pqvm",
+      "record": {
+        "authority": "asserted",
+        "claim": "DOE describes seed contact with molten silicon and slow upward pulling to grow a monocrystalline ingot.",
+        "evidence_class": "government_primary",
+        "fact_cid": "13d16d940bc493fe274bc90c77968cdab0267ad30951017c94126f1ad59bfb66",
+        "kind": "chemfield-fact-atom",
+        "object": "monocrystalline silicon ingot from a seed crystal and melt",
+        "predicate": "grows",
+        "reviewed_by": "molgang-research-review",
+        "scope": "Conceptual crystal-growth relation; no defect or throughput prediction.",
+        "source_content_sha256": "c8352e116e16eba638312c289458089e1923ac9bc27ea294d382071ed0611049",
+        "source_name": "U.S. DOE \u2014 Solar Photovoltaic Manufacturing Basics",
+        "source_url": "https://www.energy.gov/cmei/systems/solar-photovoltaic-manufacturing-basics",
+        "subject": "Czochralski process"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreia2ierbbl5p4362qdl74nrogbxquhtyvreuiyhzgzgwjtszg5pqvm"
+    },
+    {
+      "edges": [
+        {
+          "dst": "bafyreifxgvj4cyckuemdmukll2yl4i73fpbkvwjgvzt5dhkpnbtbwc4fwm",
+          "rel": "has-object",
+          "type": "KnitwebWebEdge",
+          "weight": 1
+        },
+        {
+          "dst": "bafyreib4xjaol47uzmlxvt3jzam5gbbambtxzercdqcspj7tto4gcnvgnq",
+          "rel": "has-subject",
+          "type": "KnitwebWebEdge",
+          "weight": 1
+        }
+      ],
+      "id": "bafyreib3u3j3xn42emqvgv4skma2zpozxtazf6pcaxjl56bnfizgq2xec4",
+      "record": {
+        "authority": "asserted",
+        "claim": "USGS states silicon metal may be further processed into ultra-high-purity semiconductor- or solar-grade polysilicon.",
+        "evidence_class": "government_primary",
+        "fact_cid": "15a8cbfabb3cbe3847bcb9fd0700307a26128830a597fc5e2dd1eb749ee1202e",
+        "kind": "chemfield-fact-atom",
+        "object": "polysilicon",
+        "predicate": "can-be-refined-into",
+        "reviewed_by": "molgang-research-review",
+        "scope": "Material supply-chain relation; not a recipe or yield model.",
+        "source_content_sha256": "595e6e66674236dea40125a03eb1ea6b347f331c0bcf3411a1e77eba53c0d391",
+        "source_name": "USGS Mineral Commodity Summaries 2026 \u2014 Silicon",
+        "source_url": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026.pdf",
+        "subject": "silicon metal"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreib3u3j3xn42emqvgv4skma2zpozxtazf6pcaxjl56bnfizgq2xec4"
+    },
+    {
+      "edges": [],
+      "id": "bafyreib4xjaol47uzmlxvt3jzam5gbbambtxzercdqcspj7tto4gcnvgnq",
+      "record": {
+        "kind": "chemfield-entity",
+        "label": "silicon metal"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreib4xjaol47uzmlxvt3jzam5gbbambtxzercdqcspj7tto4gcnvgnq"
+    },
+    {
+      "edges": [],
+      "id": "bafyreiba46ppxpampcytkjvwdjyf5pfhy6eqiyhybvqywykbbfidd64kc4",
+      "record": {
+        "beat_cid": "bafyreif7e2gd4bm2zh767l3ulclkpo4h5kx3f7j775jz4q57apschmgs2u",
+        "edge_count": 15,
+        "epoch": 20663,
+        "kind": "fabric-checkpoint",
+        "node_count": 20,
+        "state_root": "056cf2c7bfb2d4674755963dafdc6f41fdb33f2c886415481b1c3c18613662f5"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreiba46ppxpampcytkjvwdjyf5pfhy6eqiyhybvqywykbbfidd64kc4"
+    },
+    {
+      "edges": [],
+      "id": "bafyreiblj5ayvkwkiuv73oghv5vplzitnibhgji7tcdcjbp2aqkx4mrb2e",
+      "record": {
+        "kind": "chemfield-entity",
+        "label": "about 0.58 mPa s"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreiblj5ayvkwkiuv73oghv5vplzitnibhgji7tcdcjbp2aqkx4mrb2e"
+    },
+    {
+      "edges": [
+        {
+          "dst": "bafyreidydweb3vk7tocaf7qjnruayyqkqhrrcjao4rjjtxwlcqwqxsjyy4",
+          "rel": "has-object",
+          "type": "KnitwebWebEdge",
+          "weight": 1
+        },
+        {
+          "dst": "bafyreihgttiirg5ubbkr5dmkv53lhd524bsfvqkgfqvzyuz25qswsrgehe",
+          "rel": "has-subject",
+          "type": "KnitwebWebEdge",
+          "weight": 1
+        }
+      ],
+      "id": "bafyreibxsaxm6xiy2qlawkjomwgonefy72g7ev5rjqc2hz5dzae44hutfi",
+      "record": {
+        "authority": "asserted",
+        "claim": "The cited OSTI report describes this sequence for Siemens polysilicon production.",
+        "evidence_class": "government_repository",
+        "fact_cid": "ac9c7c921f9e564da2cd4d8aa9a72d3cec1480e66f42976db114125fba22fa85",
+        "kind": "chemfield-fact-atom",
+        "object": "trichlorosilane synthesis, distillation, and chemical-vapor deposition",
+        "predicate": "includes",
+        "reviewed_by": "molgang-research-review",
+        "scope": "High-level process relation; process conditions are not represented.",
+        "source_content_sha256": "9e4aef2c091d55c41be1b2604a06225d84cda3b8faec44ffad124ea88e5248f4",
+        "source_name": "OSTI \u2014 polysilicon production background",
+        "source_url": "https://www.osti.gov/servlets/purl/2204411/",
+        "subject": "Siemens polysilicon process"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreibxsaxm6xiy2qlawkjomwgonefy72g7ev5rjqc2hz5dzae44hutfi"
+    },
+    {
+      "edges": [],
+      "id": "bafyreic2u5udrefkbyx2t34bbfgljfvommkjenifzymqey2bz5jxqo2kgm",
+      "record": {
+        "kind": "chemfield-entity",
+        "label": "molten silicon near melting point"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreic2u5udrefkbyx2t34bbfgljfvommkjenifzymqey2bz5jxqo2kgm"
+    },
+    {
+      "edges": [
+        {
+          "dst": "bafyreibxsaxm6xiy2qlawkjomwgonefy72g7ev5rjqc2hz5dzae44hutfi",
+          "rel": "asserts",
+          "type": "KnitwebWebEdge",
+          "weight": 1
+        }
+      ],
+      "id": "bafyreic4cidumirvhjlb6ln7loem72xid5kiarz4g7cun6j5wmkbpm4is4",
+      "record": {
+        "content_sha256": "9e4aef2c091d55c41be1b2604a06225d84cda3b8faec44ffad124ea88e5248f4",
+        "evidence_class": "government_repository",
+        "kind": "chemfield-source-snapshot",
+        "name": "OSTI \u2014 polysilicon production background",
+        "url": "https://www.osti.gov/servlets/purl/2204411/"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreic4cidumirvhjlb6ln7loem72xid5kiarz4g7cun6j5wmkbpm4is4"
+    },
+    {
+      "edges": [],
+      "id": "bafyreic55mhkeppltcfc7zfcx2ie7cjumadokalhecanec5uomdiksxaii",
+      "record": {
+        "kind": "chemfield-entity",
+        "label": "Czochralski process"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreic55mhkeppltcfc7zfcx2ie7cjumadokalhecanec5uomdiksxaii"
+    },
+    {
+      "edges": [
+        {
+          "dst": "bafyreib3u3j3xn42emqvgv4skma2zpozxtazf6pcaxjl56bnfizgq2xec4",
+          "rel": "asserts",
+          "type": "KnitwebWebEdge",
+          "weight": 1
+        }
+      ],
+      "id": "bafyreicjysfjmfk2zbxfv63dmtvofvoke6tpqsxsbnlkexepmad6wq7lsi",
+      "record": {
+        "content_sha256": "595e6e66674236dea40125a03eb1ea6b347f331c0bcf3411a1e77eba53c0d391",
+        "evidence_class": "government_primary",
+        "kind": "chemfield-source-snapshot",
+        "name": "USGS Mineral Commodity Summaries 2026 \u2014 Silicon",
+        "url": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026.pdf"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreicjysfjmfk2zbxfv63dmtvofvoke6tpqsxsbnlkexepmad6wq7lsi"
+    },
+    {
+      "edges": [
+        {
+          "dst": "bafyreiblj5ayvkwkiuv73oghv5vplzitnibhgji7tcdcjbp2aqkx4mrb2e",
+          "rel": "has-object",
+          "type": "KnitwebWebEdge",
+          "weight": 1
+        },
+        {
+          "dst": "bafyreic2u5udrefkbyx2t34bbfgljfvommkjenifzymqey2bz5jxqo2kgm",
+          "rel": "has-subject",
+          "type": "KnitwebWebEdge",
+          "weight": 1
+        }
+      ],
+      "id": "bafyreid7kogg72ke7i4u5ir7jdjnqk2lhv7rda5maxwpvhavsgl4d67t6m",
+      "record": {
+        "authority": "asserted",
+        "claim": "The cited oscillating-viscometer study reports approximately 0.58 mPa\u00b7s at the melting point.",
+        "evidence_class": "peer_reviewed",
+        "fact_cid": "409894bf10baefb93d86b3eafcad1b5bfb8c349fb62a5b3788d8de4c46406c4e",
+        "kind": "chemfield-fact-atom",
+        "object": "about 0.58 mPa s",
+        "predicate": "has-reported-dynamic-viscosity",
+        "reviewed_by": "molgang-research-review",
+        "scope": "Reported measurement, specific material/method/temperature; not transferable to slag or slurry.",
+        "source_content_sha256": "3d4535bb515fa179feb7bd593ed3a5d57ed54f863ba038e6d3ebdf9fbb1cb388",
+        "source_name": "Sato \u2014 Viscosity Measurement of Molten Silicon",
+        "source_url": "https://doi.org/10.19009/jjacg.26.2_14",
+        "subject": "molten silicon near melting point"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreid7kogg72ke7i4u5ir7jdjnqk2lhv7rda5maxwpvhavsgl4d67t6m"
+    },
+    {
+      "edges": [],
+      "id": "bafyreidydweb3vk7tocaf7qjnruayyqkqhrrcjao4rjjtxwlcqwqxsjyy4",
+      "record": {
+        "kind": "chemfield-entity",
+        "label": "trichlorosilane synthesis, distillation, and chemical-vapor deposition"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreidydweb3vk7tocaf7qjnruayyqkqhrrcjao4rjjtxwlcqwqxsjyy4"
+    },
+    {
+      "edges": [
+        {
+          "dst": "bafyreid7kogg72ke7i4u5ir7jdjnqk2lhv7rda5maxwpvhavsgl4d67t6m",
+          "rel": "asserts",
+          "type": "KnitwebWebEdge",
+          "weight": 1
+        }
+      ],
+      "id": "bafyreie54kfhxcgdmza24doj3qf64dxz5m6asw2cur6sj36nwl2g3o6e7e",
+      "record": {
+        "content_sha256": "3d4535bb515fa179feb7bd593ed3a5d57ed54f863ba038e6d3ebdf9fbb1cb388",
+        "evidence_class": "peer_reviewed",
+        "kind": "chemfield-source-snapshot",
+        "name": "Sato \u2014 Viscosity Measurement of Molten Silicon",
+        "url": "https://doi.org/10.19009/jjacg.26.2_14"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreie54kfhxcgdmza24doj3qf64dxz5m6asw2cur6sj36nwl2g3o6e7e"
+    },
+    {
+      "edges": [],
+      "id": "bafyreiflcluflqnn5irz55jknlayfnvtyleu7kytqzzg7mbacblfx3pwse",
+      "record": {
+        "kind": "chemfield-entity",
+        "label": "dynamic viscosity"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreiflcluflqnn5irz55jknlayfnvtyleu7kytqzzg7mbacblfx3pwse"
+    },
+    {
+      "edges": [],
+      "id": "bafyreifo4cosos52qfhpodjw7orpjiixgmzcta5n2hhhzbjcqv3sjhpl2q",
+      "record": {
+        "kind": "chemfield-entity",
+        "label": "monocrystalline silicon ingot from a seed crystal and melt"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreifo4cosos52qfhpodjw7orpjiixgmzcta5n2hhhzbjcqv3sjhpl2q"
+    },
+    {
+      "edges": [],
+      "id": "bafyreifxgvj4cyckuemdmukll2yl4i73fpbkvwjgvzt5dhkpnbtbwc4fwm",
+      "record": {
+        "kind": "chemfield-entity",
+        "label": "polysilicon"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreifxgvj4cyckuemdmukll2yl4i73fpbkvwjgvzt5dhkpnbtbwc4fwm"
+    },
+    {
+      "edges": [
+        {
+          "dst": "bafyreih7diytkip5atbkgplg42cytl566r7c3uyqjywewkykjakutwuuwy",
+          "rel": "asserts",
+          "type": "KnitwebWebEdge",
+          "weight": 1
+        }
+      ],
+      "id": "bafyreiglmc2fbrkxrh5qbj6jrcbl3tizvtqvkqdsyb3ebat2niv4k6nzda",
+      "record": {
+        "content_sha256": "7b25893a6a4c671c062a5fcf3f8b804f805b90faf2eed4a588cd2e3b22749f01",
+        "evidence_class": "standards_body",
+        "kind": "chemfield-source-snapshot",
+        "name": "NIST Guide to the SI, chapter 8",
+        "url": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-8"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreiglmc2fbrkxrh5qbj6jrcbl3tizvtqvkqdsyb3ebat2niv4k6nzda"
+    },
+    {
+      "edges": [],
+      "id": "bafyreigwzmrbw7nllle2yzicbklut6q2zpv6let6goaenq3caj73tjwsk4",
+      "record": {
+        "kind": "chemfield-entity",
+        "label": "pascal second (Pa s)"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreigwzmrbw7nllle2yzicbklut6q2zpv6let6goaenq3caj73tjwsk4"
+    },
+    {
+      "edges": [
+        {
+          "dst": "bafyreigwzmrbw7nllle2yzicbklut6q2zpv6let6goaenq3caj73tjwsk4",
+          "rel": "has-object",
+          "type": "KnitwebWebEdge",
+          "weight": 1
+        },
+        {
+          "dst": "bafyreiflcluflqnn5irz55jknlayfnvtyleu7kytqzzg7mbacblfx3pwse",
+          "rel": "has-subject",
+          "type": "KnitwebWebEdge",
+          "weight": 1
+        }
+      ],
+      "id": "bafyreih7diytkip5atbkgplg42cytl566r7c3uyqjywewkykjakutwuuwy",
+      "record": {
+        "authority": "asserted",
+        "claim": "NIST specifies Pa\u00b7s for dynamic viscosity and m\u00b2/s for kinematic viscosity.",
+        "evidence_class": "standards_body",
+        "fact_cid": "41b1c02578115fcaade02d877c9d8d2f31045f7f4017e22a9d8f50bde21595a5",
+        "kind": "chemfield-fact-atom",
+        "object": "pascal second (Pa s)",
+        "predicate": "has-SI-unit",
+        "reviewed_by": "molgang-research-review",
+        "scope": "Unit definition.",
+        "source_content_sha256": "7b25893a6a4c671c062a5fcf3f8b804f805b90faf2eed4a588cd2e3b22749f01",
+        "source_name": "NIST Guide to the SI, chapter 8",
+        "source_url": "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-8",
+        "subject": "dynamic viscosity"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreih7diytkip5atbkgplg42cytl566r7c3uyqjywewkykjakutwuuwy"
+    },
+    {
+      "edges": [],
+      "id": "bafyreihgttiirg5ubbkr5dmkv53lhd524bsfvqkgfqvzyuz25qswsrgehe",
+      "record": {
+        "kind": "chemfield-entity",
+        "label": "Siemens polysilicon process"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreihgttiirg5ubbkr5dmkv53lhd524bsfvqkgfqvzyuz25qswsrgehe"
+    },
+    {
+      "edges": [
+        {
+          "dst": "bafyreia2ierbbl5p4362qdl74nrogbxquhtyvreuiyhzgzgwjtszg5pqvm",
+          "rel": "asserts",
+          "type": "KnitwebWebEdge",
+          "weight": 1
+        }
+      ],
+      "id": "bafyreihvh2dcrvb342wulabfh77fmilxoe6a6ronpcanwipztvr4ayuk2q",
+      "record": {
+        "content_sha256": "c8352e116e16eba638312c289458089e1923ac9bc27ea294d382071ed0611049",
+        "evidence_class": "government_primary",
+        "kind": "chemfield-source-snapshot",
+        "name": "U.S. DOE \u2014 Solar Photovoltaic Manufacturing Basics",
+        "url": "https://www.energy.gov/cmei/systems/solar-photovoltaic-manufacturing-basics"
+      },
+      "type": "KnitwebWebNode",
+      "ual": "did:dkg:knitweb/bafyreihvh2dcrvb342wulabfh77fmilxoe6a6ronpcanwipztvr4ayuk2q"
+    }
+  ]
+}

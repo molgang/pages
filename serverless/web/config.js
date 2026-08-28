@@ -17,21 +17,24 @@
 window.MOLGANG_API = "";   // e.g. "https://molgang.fly.dev"
 
 // ── P2P bootstrap nodes ──────────────────────────────────────────────────────
-// The chem-field knowledge graph and the game sync from these peers, first
-// reachable wins, then the same-origin snapshot. knitweb.art = node 1, 5mart.ml =
-// node 2. A molgang-served node sends CORS, so cross-origin retrieval works.
-// (knitweb.art is pending domain verification; until it resolves, node 2 + the
-//  local snapshot serve the graph — the waterfall degrades gracefully.)
+// ChemField is the canonical live chemistry graph.  knitweb.art is the intended
+// primary mirror; 5mart and same-origin artifacts remain verified fallbacks.
 window.MOLGANG_PEERS = [
-  { name: "knitweb.art", base: "https://knitweb.art/chem" },
+  { name: "ChemField @ knitweb.art", base: "https://knitweb.art/chemfield" },
   { name: "5mart.ml",    base: "https://5mart.ml/molgang" }
 ];
-window.MOLGANG_GRAPH_ENDPOINTS = [
-  "https://knitweb.art/chem/molgang/explorer-graph.json",
-  "https://5mart.ml/molgang/explorer-graph.json",
+window.CHEMFIELD_GRAPH_ENDPOINTS = [
+  // Prefer the same-origin ChemField mirror before cross-origin peer fallbacks.
   "explorer-graph.json",
+  "https://knitweb.art/chemfield/explorer-graph.json",
+  "https://5mart.ml/molgang/explorer-graph.json",
   "molgang/explorer-graph.json"
 ];
+window.CHEMFIELD_MANIFEST_ENDPOINTS = [
+  "https://knitweb.art/chemfield/manifest.json",
+  "chemfield-manifest.json"
+];
+window.MOLGANG_GRAPH_ENDPOINTS = window.CHEMFIELD_GRAPH_ENDPOINTS;
 
 // ── Fleet scoreboard (dashboard.html, #131) ──────────────────────────────────
 // List the relay API bases the public "Road to 1M" dashboard should union across

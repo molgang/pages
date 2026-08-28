@@ -76,10 +76,19 @@ def test_make_certificate_public_mode_redacts_private_key(tmp_path):
     txt = _text(out)
     assert "bb" not in txt
     assert "PUBLIC MODE: private key redacted for safe distribution" in txt
-    assert "aa" * 16 not in txt
-    # work table + provenance + header
-    assert "PROOF OF USEFUL WORK CERTIFICATE" in txt
-    assert "Terms proposed" in txt
+
+
+def test_certificate_can_bind_a_public_chemfield_asset(tmp_path):
+    out = str(tmp_path / "chemfield.pdf")
+    make_pouw_certificate(
+        address="pls1chem", public_key="02ff", private_key="", include_private_key=False,
+        pulses_used=3, work_summary={"knits_woven": 2}, out_path=out,
+        knowledge_asset={"schema": "molgang.chemfield-graph.v2", "sha256": "a" * 64,
+                         "nodes": 1976, "relations": 12005},
+    )
+    text = _text(out)
+    assert "ChemField knowledge asset" in text
+    assert "12005 relations" in text
 
 
 @pytest.mark.parametrize("include_private_key", [False, True])

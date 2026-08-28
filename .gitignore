@@ -11,3 +11,13 @@ build/
 
 # Generated weave plan emitted by scripts/weave_multilingual_terms.py (source is multilingual_terms.json)
 data/chemistry/multilingual_links.json
+
+# Downloaded research-source snapshots and transient run state; the ledger and
+# browser graph remain reviewable project artifacts.
+data/research/cache/
+data/research/latest-run.json
+data/research/run-history.jsonl
+data/research/neo4j-retry.jsonl
+# Grote code-graaf snapshots: regenereerbaar via research_sync
+data/research/gither-index/
+data/research/gither-code-index/

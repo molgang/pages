@@ -1,0 +1,12 @@
+[Unit]
+Description=MOLGANG bounded silicon and viscosity research session
+
+[Service]
+Type=oneshot
+WorkingDirectory=/media/knight2/EDS2/projects/molgang-knitweb
+Environment=PYTHONPATH=src:/media/knight2/EDS2/projects/radicle-knitweb/pulse/src
+Environment=CHEMFIELD_WALLET_PATH=/media/knight2/EDS2/projects/molgang-knitweb/data/research/chemfield-wallet.json
+# Exactly ten hourly cycles; all outputs and failures are recorded under data/research/.
+ExecStart=/usr/bin/python3 scripts/research_silicon_viscosity.py --cycles 10 --interval-seconds 3600
+TimeoutStartSec=11h
+Nice=10

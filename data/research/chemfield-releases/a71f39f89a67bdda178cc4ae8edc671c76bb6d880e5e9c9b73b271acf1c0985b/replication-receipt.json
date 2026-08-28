@@ -1,0 +1,31 @@
+{
+  "artifacts": {
+    "fabric.jsonld": {
+      "ipfs_cid": "bafkreie6qpaowzqcfl7wiv2khno327yiwcgw4bce6nuoxo7dxwydz63mqq",
+      "sha256": "9e83c0eb66022aff64574a3b5dbd7f08b08d6e0444f368ebbbe3bdb03cfb6c84",
+      "status": "pinned_local"
+    },
+    "manifest.json": {
+      "ipfs_cid": "bafkreigbvk2djwmkeso3t4gc3zyxox56eo3ine7o3yidvja6gg42k2qyte",
+      "sha256": "c1aab434d98a249db9f0c2de71775fbe23b68693eede103aa41e31b9a56a1899",
+      "status": "pinned_local"
+    }
+  },
+  "issued_at": "2026-07-29T21:27:12+00:00",
+  "peers": [
+    {
+      "peer": "https://knitweb.art/chemfield",
+      "status": "reachable_other_release"
+    },
+    {
+      "peer": "https://5mart.ml/molgang",
+      "status": "pending"
+    }
+  ],
+  "publisher": "pls1achys2bo6x2lnjg3ceoxmxbdbvrn6g36vy",
+  "receipt_id": "1eb537f316c55a7e7dee79c2feb78bf93de10e9bf58fbbe2a286c35234aa598b",
+  "release_id": "a71f39f89a67bdda178cc4ae8edc671c76bb6d880e5e9c9b73b271acf1c0985b",
+  "schema": "molgang.chemfield-replication-receipt.v1",
+  "signature": "30460221009f24d8d6eeeb610d14f03b5ef2e2444247aebac8760d4a8cd2ae135058bafb42022100ba94368885c092a6b0b9e51dbdcc593ab171ea817c7de3aa0137592c98bc58d0",
+  "signature_algorithm": "ECDSA-secp256k1-SHA256"
+}

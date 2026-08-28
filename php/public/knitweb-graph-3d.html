@@ -1,45 +1,60 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Knitweb — 3D kennisgraaf (WebXR)</title>
-<script src="config.js"></script><!-- optional: owner override of P2P nodes / graph endpoints -->
+<title>ChemField — 3D knowledge graph (WebXR)</title>
+<script src="config.js?v=chemfield-focus-3"></script><!-- optional: owner override of P2P nodes / graph endpoints -->
 <style>
 html,body{margin:0;height:100%;background:#0e1117;color:#e8edf4;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;overflow:hidden}
 .bar{position:fixed;top:10px;left:14px;z-index:10000;display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:#161b22ee;border:1px solid #2a3340;border-radius:12px;padding:8px 14px}
 .seg{display:flex;border:1px solid #2a3340;border-radius:9px;overflow:hidden}
 .seg button{background:#1b212b;color:#aab6c6;border:0;padding:6px 12px;font-size:13px;cursor:pointer}
 .seg button.on{background:#caa64a;color:#16130a;font-weight:700}
+.language-toggle{display:flex;border:1px solid #2a3340;border-radius:8px;overflow:hidden}.language-toggle button{background:#1b212b;color:#aab6c6;border:0;padding:5px 8px;font-size:12px;font-weight:800;cursor:pointer}.language-toggle button[aria-pressed="true"]{background:#caa64a;color:#16130a}
 .tg{display:flex;align-items:center;gap:9px}.sw{position:relative;display:inline-block;width:44px;height:25px}.sw input{opacity:0;width:0;height:0}
 .sl{position:absolute;cursor:pointer;inset:0;background:#39414e;border-radius:25px;transition:.2s}.sl:before{content:"";position:absolute;height:19px;width:19px;left:3px;bottom:3px;background:#cfd8e3;border-radius:50%;transition:.2s}
-#kw:checked+.sl{background:#2e8b57}input:checked+.sl:before{transform:translateX(19px)}
+#kw:checked+.sl,#labels:checked+.sl{background:#2e8b57}input:checked+.sl:before{transform:translateX(19px)}
 .bar label{font-size:13.5px;color:#c5cfdb;user-select:none}.bar .t{font-weight:700}.bar .hint{font-size:12px;color:#7f8b9c}
+#focus{width:150px;background:#1b212b;color:#cfd8e3;border:1px solid #2a3340;border-radius:7px;padding:5px 8px;font-size:13px}#apply-focus,#shrink-focus,#expand-focus,#reset-focus{background:#caa64a;color:#16130a;border:0;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer}#shrink-focus{background:#33465d;color:#e8edf4;border:1px solid #49607b}#expand-focus{background:#2e8b57;color:#fff}#reset-focus{background:#29394e;color:#e8edf4;border:1px solid #49607b}.range-controls{padding-left:8px;border-left:1px solid #344251}.range-title{color:#ffd479;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
 #graph{position:fixed;inset:0;width:100vw;height:100vh;z-index:1}
+#spacing{width:96px;accent-color:#caa64a;cursor:pointer}#spacing-value{min-width:28px;color:#ffd479;font-variant-numeric:tabular-nums;font-size:12px}
 #panel{position:fixed;top:16px;right:18px;width:300px;z-index:10000;background:#161b22f2;border:1px solid #2a3340;border-radius:12px;padding:14px 16px;box-shadow:0 6px 24px #0009}
 #panel .k{color:#ffd479;font-size:11px;font-weight:700;text-transform:uppercase}#panel h3{margin:3px 0 0;font-size:16px}#panel p{margin:8px 0 0;font-size:13px;line-height:1.5;color:#c5cfdb}
+#node-labels{position:fixed;left:18px;bottom:18px;z-index:10000;width:min(420px,calc(100vw - 36px));max-height:230px;padding:10px 12px;background:#161b22f2;border:1px solid #2a3340;border-radius:12px;box-shadow:0 6px 24px #0009;overflow:auto}#node-labels[hidden]{display:none}.labels-head{display:flex;justify-content:space-between;gap:12px;color:#ffd479;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}.labels-count{color:#7f8b9c}#label-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#label-list button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#222b36;border:1px solid #313c4a;color:#d7e2ef;font-size:11.5px;padding:4px 8px;border-radius:20px;cursor:pointer}#label-list button:hover,#label-list button.active{border-color:#ffd479;color:#ffd479;background:#2a3543}
 .chips{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}.chip{background:#222b36;border:1px solid #313c4a;color:#aebccd;font-size:11.5px;padding:3px 8px;border-radius:20px}
 .kwt{color:#7f8b9c;font-size:11px;margin-top:10px}select{background:#1b212b;color:#cfd8e3;border:1px solid #2a3340;border-radius:7px;padding:4px 8px;font-size:13px;cursor:pointer}
-#vrbtn{position:fixed;bottom:18px;right:18px;z-index:10001}
+#vrbtn{position:fixed;bottom:18px;right:18px;z-index:10001;display:flex;align-items:center;gap:8px}
 #vrbtn button{background:#2e8b57;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px #0006}
 #vrbtn button:disabled{background:#39414e;cursor:not-allowed}
+#vrbtn a{display:inline-block;background:#1b2938;color:#dbe7f5;border:1px solid #49607b;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 4px 12px #0004}#vrbtn a:hover{border-color:#ffd479;color:#ffd479}
 #xr-hint{position:fixed;bottom:60px;right:18px;z-index:10000;max-width:260px;background:#161b22f2;border:1px solid #2a3340;border-radius:10px;padding:10px 14px;font-size:12px;color:#c5cfdb;display:none}
-@media (min-width:721px){#panel{top:72px}}@media (max-width:720px){.bar{top:10px;left:10px;right:10px;gap:8px;padding:8px 10px;max-height:34vh;overflow:auto}.bar .t{width:100%}.bar .hint{display:none}.seg{max-width:100%}.seg button{padding:6px 8px}#panel{left:10px;right:10px;top:auto;bottom:12px;width:auto;max-height:30vh;overflow:auto;padding:12px 14px}#panel h3{font-size:15px}#panel p{font-size:12.5px}#vrbtn,#vrbtn button,#vrbtn a{top:126px!important;bottom:auto!important}#xr-hint{left:10px;right:10px;top:176px;bottom:auto;max-width:none}}
+@media (min-width:721px){#panel{top:72px}}@media (max-width:720px){.bar{top:10px;left:10px;right:10px;gap:8px;padding:8px 10px;max-height:34vh;overflow:auto}.bar .t{width:100%}.bar .hint{display:none}.seg{max-width:100%}.seg button{padding:6px 8px}#panel{left:10px;right:10px;top:auto;bottom:12px;width:auto;max-height:30vh;overflow:auto;padding:12px 14px}#node-labels{left:10px;right:10px;bottom:auto;top:calc(34vh + 12px);width:auto;max-height:23vh}#panel h3{font-size:15px}#panel p{font-size:12.5px}#vrbtn{top:126px!important;bottom:auto!important;right:10px;left:10px;justify-content:flex-end}#xr-hint{left:10px;right:10px;top:176px;bottom:auto;max-width:none}}
 </style>
 </head>
 <body>
 <div id="graph"></div>
 <div class="bar">
- <span class="t">Knitweb · 3D</span>
- <div class="seg" id="seg"><button data-v="plugins" class="on">Plugins</button><button data-v="begrippen">Begrippen</button><button data-v="live">Live chem-field</button></div>
- <div class="tg"><label class="sw"><input type="checkbox" id="kw" checked><span class="sl"></span></label><label for="kw" style="cursor:pointer">Trefwoorden <b id="kwst">aan</b></label></div>
- <div class="tg"><label for="lang">Taal</label><select id="lang"><option value="en">EN</option><option value="ru">RU</option><option value="zh">中文</option><option value="ar">AR</option></select></div>
- <span class="hint">sleep node · scroll=zoom · klik=centreer · sleep achtergrond=roteer</span>
+ <span class="t">ChemField · 3D</span>
+ <div class="seg" id="seg"><button data-v="plugins" class="on" data-i18n="plugins">Plugins</button><button data-v="begrippen" data-i18n="concepts">Concepts</button><button data-v="live">ChemField live</button></div>
+ <a href="lab-immersive.html" style="color:#c5cfdb;font-size:13px" data-i18n="lab">Chemistry-web lab</a>
+ <div class="tg"><label class="sw"><input type="checkbox" id="kw" checked><span class="sl"></span></label><label for="kw" style="cursor:pointer"><span data-i18n="keywords">Keywords</span> <b id="kwst">on</b></label></div>
+ <div class="tg"><label class="sw"><input type="checkbox" id="labels" checked><span class="sl"></span></label><label for="labels" style="cursor:pointer"><span data-i18n="labels">Labels</span> <b id="labelst">on</b></label></div>
+ <div class="tg"><span data-i18n="language">Language</span><div class="language-toggle" role="group" aria-label="ChemField language"><button type="button" data-language="nl" aria-pressed="false">NL</button><button type="button" data-language="en" aria-pressed="true">EN</button></div></div>
+ <div class="tg"><label for="focus" data-i18n="focus">Focus</label><input id="focus" list="focus-options" placeholder="search label or concept ID" data-i18n-placeholder="focusPlaceholder"><datalist id="focus-options"></datalist></div>
+ <div class="tg"><label for="depth" data-i18n="depth">Hops</label><select id="depth"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></div>
+ <div class="tg"><label for="budget" data-i18n="budget">Budget</label><select id="budget"><option value="48">48</option><option value="96">96</option><option value="160" selected>160</option><option value="300">300</option><option value="500">500</option></select></div>
+ <div class="tg"><label for="spacing" data-i18n="spacing">Spacing</label><input id="spacing" type="range" min="40" max="180" step="10" value="90"><output id="spacing-value" for="spacing">90</output></div>
+ <div class="tg"><label for="direction" data-i18n="direction">Direction</label><select id="direction"><option value="both" data-i18n="both">both</option><option value="out" data-i18n="outgoing">outgoing</option><option value="in" data-i18n="incoming">incoming</option></select></div>
+ <button id="apply-focus" type="button" data-i18n="showFocus">Show focus</button>
+ <div class="tg range-controls"><span class="range-title" data-i18n="range">Range</span><button id="shrink-focus" type="button" title="Reduce the active neighbourhood by one hop" data-i18n="decrease" data-i18n-title="decreaseTitle">Decrease range ↙</button><button id="expand-focus" type="button" title="Expand the active neighbourhood by one hop" data-i18n="expand" data-i18n-title="expandTitle">Expand range ↗</button></div>
+ <button id="reset-focus" type="button" title="Return to dynamic viscosity" data-i18n="reset" data-i18n-title="resetTitle">Reset</button>
+ <span class="hint" data-i18n="hint">only the focus is rendered · click=center · Shift+click=new focus · scroll=zoom</span>
 </div>
-<div id="panel"><span class="k" id="pk">start</span><h3 id="pt">3D kennisgraaf</h3>
-<p id="pp">Hover een node voor details, een lijn voor de relatie. Klik een node om te centreren. Kies <b>Live chem-field</b> om de echte knitweb-kennisgraaf te laden. Zet een VR-headset op en klik op <b>VR</b> om nodes met controllers vast te pakken en te verplaatsen.</p></div>
-<div id="vrbtn"><button id="enter-vr" disabled>VR laden…</button></div>
-<div id="xr-hint">In VR: richt controller op een node en trek de <b>trigger</b> om te selecteren. Houd de <b>grip-knop</b> ingedrukt om een node vast te pakken en te verplaatsen.</div>
+<div id="panel"><span class="k" id="pk" data-i18n="start">start</span><h3 id="pt" data-i18n="graphTitle">3D knowledge graph</h3>
+<p id="pp" data-i18n="introPanel">Hover over a node for details and a line for its relationship. Click a node to centre it. Choose <b>ChemField live</b> to load the source-aware chemistry knowledge graph. Put on a VR headset and click <b>VR</b> to pick up and move nodes with controllers.</p></div>
+<div id="vrbtn"><button id="enter-vr" disabled data-i18n="vrLoading">Loading VR…</button><a id="immersive-lab-link" href="lab-immersive.html" data-i18n="immersiveLab">Immersive lab ↗</a></div>
+<div id="xr-hint" data-i18n="xrHint">In VR: point a controller at a node and pull the <b>trigger</b> to select it. Hold the <b>grip button</b> to pick up and move a node.</div>
 
 <script type="importmap">
 {
@@ -57,40 +72,96 @@ import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFa
 // Inline DATA preserved from original file
 var DATA={"plugins":{"nodes":[{"id":"vBank","name":"vBank","color":"#ffd479","val":20,"group":"governance hub","kw":"governance|poll/ranked/liquid|tally|treasury|crowdfunding|quorum|personhood-gated|emission-policy","desc":"governance hub — every domain knitweb is admitted, parameterized & funded via vBank voting"},{"id":"Knitweb","name":"Knitweb","color":"#ffd479","val":12,"group":"substrate","kw":"content-addressed|canonical-CBOR|peer-to-peer|CIDv1|knit/weave|integer-money|Byzantine-resilient|serverless","desc":"the content-addressed P2P Web (CIDv1) — the shared substrate every knitweb rides"},{"id":"Pulse","name":"Pulse","color":"#6aa3d6","val":12,"group":"core","kw":"engine|heartbeat/epoch|secp256k1|Braid·Knit·Fiber|PoUW|gossip-mesh|settlement|pure-Python","desc":"engine / heartbeat — settlement ledger, PoUW-minted PLS, p2p mesh"},{"id":"Lens","name":"Lens","color":"#b07fd0","val":12,"group":"core","kw":"retrieve→distill|provenance-cited|calibrated-confidence|abstention|RLM|MeTTa-inspired|hallucination-gate|PoUW-job","desc":"reasoning lobe — retrieve+distill, provenance-cited, calibrated confidence"},{"id":"Monitor","name":"Monitor","color":"#46c4ad","val":12,"group":"core","kw":"observability|dashboard|health/liveness|explorer|state-root|trustless-verify|metrics|reputation","desc":"observability — health, explorer, trustless state-root"},{"id":"molgang","name":"molgang","color":"#2b7bba","val":8,"group":"Science & knowledge","kw":"chemistry|molecules|reactions|knowledge-graph|multilingual|knit-to-earn|NPC-agents|serverless","desc":"chemistry — molecules & reactions"},{"id":"bioweave","name":"bioweave","color":"#2b7bba","val":10,"group":"Science & knowledge","kw":"biology|taxonomy|species|genomics|phylogeny|ecology|provenance|open-data","desc":"biology & taxonomy of life"},{"id":"theoremgang","name":"theoremgang","color":"#2b7bba","val":8,"group":"Science & knowledge","kw":"mathematics|proofs|theorems|formal-verification|axioms|conjectures","desc":"mathematics — proofs & theorems"}],"links":[{"source":"vBank","target":"Knitweb","rel":"governs","color":"#46526a"},{"source":"Knitweb","target":"Pulse","rel":"powers","color":"#46526a"},{"source":"Knitweb","target":"Lens","rel":"extends","color":"#46526a"},{"source":"Knitweb","target":"Monitor","rel":"observed-by","color":"#46526a"},{"source":"Pulse","target":"molgang","rel":"runs","color":"#46526a"},{"source":"Lens","target":"bioweave","rel":"reasons-over","color":"#46526a"},{"source":"Lens","target":"theoremgang","rel":"reasons-over","color":"#46526a"}]},"begrippen":{"nodes":[{"id":"water","name":"water","color":"#2b7bba","val":8,"group":"molecule","kw":"H2O|polair|vloeistof","desc":"water (H2O)"},{"id":"zuurstof","name":"zuurstof","color":"#6aa3d6","val":10,"group":"element","kw":"O|niet-metaal|gas","desc":"zuurstof (O)"},{"id":"waterstof","name":"waterstof","color":"#6aa3d6","val":10,"group":"element","kw":"H|niet-metaal|gas","desc":"waterstof (H)"}],"links":[{"source":"water","target":"zuurstof","rel":"contains","color":"#46526a"},{"source":"water","target":"waterstof","rel":"contains","color":"#46526a"}]}};
 
-function nm(n){return (n&&n.ml&&n.ml[LANG])||(n&&n.name)||'';}
-var REL_I18N={"part-of":{"en":"part of","ru":"часть","zh":"部分","ar":"جزء من"},"is-a":{"en":"is a","ru":"это","zh":"是一种","ar":"هو"},"measured-by":{"en":"measured by","ru":"измеряется","zh":"由…测量","ar":"يُقاس بـ"},"example-of":{"en":"example of","ru":"пример","zh":"例子","ar":"مثال على"},"produces":{"en":"produces","ru":"производит","zh":"产生","ar":"يُنتج"},"reacts-with":{"en":"reacts with","ru":"реагирует с","zh":"与…反应","ar":"يتفاعل مع"},"produced-by":{"en":"produced by","ru":"производится","zh":"由…产生","ar":"يُنتَج بواسطة"},"contains":{"en":"contains","ru":"содержит","zh":"包含","ar":"يحتوي على"},"catalyzes-formation-of":{"en":"catalyzes formation of","ru":"катализирует образование","zh":"催化生成","ar":"يحفز تكوين"}};
-function rl(r){var t=REL_I18N[r];return (t&&t[LANG])||r||'';}
+var COPY={
+ en:{title:'ChemField — 3D knowledge graph (WebXR)',plugins:'Plugins',concepts:'Concepts',lab:'Chemistry-web lab',immersiveLab:'Immersive lab ↗',keywords:'Keywords',labels:'Labels',on:'on',off:'off',language:'Language',focus:'Focus',focusPlaceholder:'search label or concept ID',depth:'Hops',budget:'Budget',spacing:'Spacing',direction:'Direction',range:'Range',decrease:'Decrease range ↙',decreaseTitle:'Reduce the active neighbourhood by one hop',both:'both',outgoing:'outgoing',incoming:'incoming',showFocus:'Show focus',expand:'Expand range ↗',expandTitle:'Expand the active neighbourhood by one hop',reset:'Reset',resetTitle:'Return to dynamic viscosity',hint:'only the focus is rendered · click=center · Shift+click=new focus · scroll=zoom',start:'start',graphTitle:'3D knowledge graph',introPanel:'Hover over a node for details and a line for its relationship. Click a node to centre it. Choose ChemField live to load the source-aware chemistry knowledge graph. Put on a VR headset and click VR to pick up and move nodes with controllers.',labelsInFocus:'Labels in focus',vrLoading:'Loading VR…',vrUnavailable:'VR unavailable',xrHint:'In VR: point a controller at a node and pull the trigger to select it. Hold the grip button to pick up and move a node.',context:'context',source:'source',openSource:'open source',keywordsLabel:'keywords',languages:'languages',relation:'relationship',evidence:'evidence',uncertainty:'uncertainty',review:'review',model:'model',chemfieldFocus:'ChemField focus',nodes:'nodes',relationships:'relationships',hops:'hops',capped:'capped for responsive rendering',via:'via',sourceFacts:'source facts',required:'required',loading:'Loading ChemField…',loadingFailed:'ChemField could not be loaded',publicSourceOnly:'Only publicly reachable sources are linked in this explorer.'},
+ nl:{title:'ChemField — 3D-kennisgraaf (WebXR)',plugins:'Plugins',concepts:'Begrippen',lab:'Chem-web lab',immersiveLab:'Immersief lab ↗',keywords:'Trefwoorden',labels:'Labels',on:'aan',off:'uit',language:'Taal',focus:'Focus',focusPlaceholder:'zoek label of concept-ID',depth:'Stappen',budget:'Budget',spacing:'Afstand',direction:'Richting',range:'Bereik',decrease:'Verklein bereik ↙',decreaseTitle:'Verklein de actieve buurt met één stap',both:'beide',outgoing:'uitgaand',incoming:'inkomend',showFocus:'Toon focus',expand:'Vergroot bereik ↗',expandTitle:'Vergroot de actieve buurt met één stap',reset:'Reset',resetTitle:'Terug naar dynamische viscositeit',hint:'alleen de focus wordt gerenderd · klik=centreer · Shift+klik=nieuwe focus · scroll=zoom',start:'start',graphTitle:'3D-kennisgraaf',introPanel:'Beweeg over een knoop voor details en over een lijn voor de relatie. Klik een knoop om te centreren. Kies ChemField live om de bronvaste chemie-kennisgraaf te laden. Zet een VR-headset op en klik op VR om knopen met controllers vast te pakken en te verplaatsen.',labelsInFocus:'Labels in focus',vrLoading:'VR laden…',vrUnavailable:'VR niet beschikbaar',xrHint:'In VR: richt een controller op een knoop en trek de trigger om te selecteren. Houd de grip-knop ingedrukt om een knoop vast te pakken en te verplaatsen.',context:'context',source:'bron',openSource:'open bron',keywordsLabel:'trefwoorden',languages:'talen',relation:'relatie',evidence:'bewijs',uncertainty:'onzekerheid',review:'review',model:'model',chemfieldFocus:'ChemField-focus',nodes:'knopen',relationships:'relaties',hops:'stappen',capped:'begrensd voor responsieve weergave',via:'via',sourceFacts:'bronfeiten',required:'vereist',loading:'ChemField laden…',loadingFailed:'ChemField laden mislukt',publicSourceOnly:'Alleen publiek bereikbare bronnen worden in deze explorer gelinkt.'}
+};
+function tr(key,fallback){return (COPY[LANG]&&COPY[LANG][key])||fallback||key;}
+function localizedField(n,key){return (n&&n.i18n&&n.i18n[LANG]&&n.i18n[LANG][key])||(n&&n[key])||'';}
+function nm(n){return (n&&n.ml&&n.ml[LANG])||localizedField(n,'label')||(n&&n.name)||(n&&n.lab)||(n&&n.id)||'';}
+function displayLabel(n){var short=n&&n.lab,title=nm(n);return short&&short!==title&&title?short+' · '+title:title;}
+function focusKey(value){return String(value==null?'':value).trim().toLocaleLowerCase();}
+var REL_I18N={"part-of":{"en":"part of","nl":"onderdeel van"},"is-a":{"en":"is a","nl":"is een"},"measured-by":{"en":"measured by","nl":"gemeten met"},"example-of":{"en":"example of","nl":"voorbeeld van"},"produces":{"en":"produces","nl":"produceert"},"reacts-with":{"en":"reacts with","nl":"reageert met"},"produced-by":{"en":"produced by","nl":"geproduceerd door"},"contains":{"en":"contains","nl":"bevat"},"catalyzes-formation-of":{"en":"catalyses formation of","nl":"katalyseert vorming van"},"is-implemented-by":{"en":"is implemented by","nl":"wordt uitgevoerd door"},"integrates":{"en":"integrates","nl":"integreert"},"supports-application-area":{"en":"supports application area","nl":"ondersteunt toepassingsgebied"},"has-robotised-laboratory-at":{"en":"has robotised laboratory at","nl":"heeft een gerobotiseerd lab bij"},"collaborates-with":{"en":"collaborates with","nl":"werkt samen met"},"proposed-for-programme":{"en":"is proposed for programme","nl":"is voorgesteld voor programma"},"develops":{"en":"develops","nl":"ontwikkelt"},"targets-application":{"en":"targets application","nl":"richt zich op toepassing"},"uses-electrolyte":{"en":"uses electrolyte","nl":"gebruikt elektrolyt"},"contains-redox-element":{"en":"contains redox element","nl":"bevat redoxelement"},"uses-selected-robot-category":{"en":"uses selected robot category","nl":"gebruikt geselecteerde robotcategorie"},"uses-for-approved-recipe-orchestration":{"en":"uses for approved recipe orchestration","nl":"gebruikt voor goedgekeurde receptorkestratie"},"includes-material-route":{"en":"includes material route","nl":"omvat materiaalroute"},"integrates-with":{"en":"integrates with","nl":"integreert met"},"seeks-independent-validation-from":{"en":"seeks independent validation from","nl":"zoekt onafhankelijke validatie bij"},"includes-LLM-layer-by":{"en":"includes LLM layer by","nl":"omvat LLM-laag van"},"has-commercialisation-path-via":{"en":"has commercialisation path via","nl":"heeft commercialisatiepad via"}};
+function rl(r){var text=REL_I18N[r];return (text&&text[LANG])||String(r||'').replace(/-/g,' ');}
 function lc(x){return (x&&x.name)?nm(x):x;}
-function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function chips(t,kw,sep){if(!kw)return '';return '<div class="kwt">'+t+'</div><div class="chips">'+kw.split(sep||'|').map(function(k){return '<span class="chip">'+esc(k)+'</span>';}).join('')+'</div>';}
 
-var LANG='en',KWON=true,Graph=null,cur='plugins';
+var LANG='en',KWON=true,LABELSON=true,Graph=null,cur='plugins',LIVE_FULL=null,LIVE_STATUS='',FOCUS_LOOKUP={};
 var pk=document.getElementById('pk'),pt=document.getElementById('pt'),pp=document.getElementById('pp');
-function showNode(n){if(!n)return;window._lastNode=n;pk.textContent=n.group;pt.textContent=nm(n);var body=esc(n.desc);if(KWON&&n.kw)body+=chips('steekwoorden',n.kw);if(KWON&&n.ml){var L=['en','ru','zh','ar'].filter(function(k){return n.ml[k];}).map(function(k){return k+': '+n.ml[k];}).join('|');body+=chips('talen',L);}pp.innerHTML=body;}
-function showLink(l){if(!l)return;var a=lc(l.source),b=lc(l.target);pk.textContent='relatie';pt.textContent=a+'  '+(l.rel?'·':'')+'  '+b;pp.innerHTML='<b style="color:#ffd479">'+esc(rl(l.rel))+'</b>'+(l.phrase?' — '+esc(l.phrase):'');}
+function publicUrl(value){if(typeof value!=='string'||!/^https?:\/\//i.test(value))return '';try{var url=new URL(value),host=url.hostname.toLowerCase();if(host==='localhost'||host==='127.0.0.1'||host==='::1'||/^192\.168\./.test(host)||/^10\./.test(host))return '';return url.href;}catch(e){return '';}}
+function showNode(n){if(!n)return;window._lastNode=n;pk.textContent=localizedField(n,'group')||n.group||tr('start');pt.textContent=displayLabel(n);var body=esc(localizedField(n,'desc')||n.def||'');if(n.context)body+='<div class="kwt">'+esc(tr('context'))+'</div><div>'+esc(localizedField(n,'context'))+'</div>';var source=publicUrl(n.source_url);if(source)body+='<div class="kwt">'+esc(tr('source'))+'</div><div><a href="'+esc(source)+'" target="_blank" rel="noopener">'+esc(tr('openSource'))+'</a></div>';if(KWON&&n.kw)body+=chips(tr('keywordsLabel'),n.kw);if(KWON&&n.ml){var L=['en','nl'].filter(function(k){return n.ml[k];}).map(function(k){return k+': '+n.ml[k];}).join('|');body+=chips(tr('languages'),L);}pp.innerHTML=body;}
+function showLink(l){if(!l)return;var a=lc(l.source),b=lc(l.target);pk.textContent=tr('relation');pt.textContent=a+'  '+(l.rel?'·':'')+'  '+b;var meta=[];if(l.review_state)meta.push(tr('review')+': '+l.review_state);if(l.model_status)meta.push(tr('model')+': '+l.model_status);if(l.evidence_class)meta.push(tr('evidence')+': '+l.evidence_class);if(l.uncertainty)meta.push(tr('uncertainty')+': '+l.uncertainty);var source=publicUrl(l.source_url);if(source)meta.push('<a href="'+esc(source)+'" target="_blank" rel="noopener">'+esc(tr('source'))+'</a>');pp.innerHTML='<b style="color:#ffd479">'+esc(rl(l.rel))+'</b>'+(l.phrase?' — '+esc(l.phrase):'')+(meta.length?'<br><span class="dim">'+meta.join(' · ')+'</span>':'');}
 function authColor(by){var h=0,s=String(by||'?');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return 'hsl('+h+',55%,58%)';}
-function setView(v){cur=v;[].forEach.call(document.querySelectorAll('#seg button'),function(b){b.className=b.dataset.v===v?'on':'';});if(Graph&&DATA[v]){Graph.graphData(DATA[v]);setTimeout(function(){try{Graph.zoomToFit(700,55);}catch(e){}},350);}}
-// P2P bootstrap: the chem-field is pulled from the first reachable node, then the
+function graphDataForRender(view){return {nodes:(view.nodes||[]).map(function(n){return Object.assign({},n);}),links:(view.links||[]).map(function(l){return Object.assign({},l,{source:edgeEnd(l,'source'),target:edgeEnd(l,'target')});}).filter(function(l){return l.source&&l.target;})};}
+function renderLabelList(nodes,center){var panel=document.getElementById('node-labels'),list=document.getElementById('label-list'),count=document.getElementById('labels-count');if(!panel||!list||!count)return;panel.hidden=!LABELSON;while(list.firstChild)list.removeChild(list.firstChild);var all=(nodes||[]).slice().sort(function(a,b){if(a.id===center)return -1;if(b.id===center)return 1;return displayLabel(a).localeCompare(displayLabel(b));}),shown=all.slice(0,36);count.textContent=shown.length<all.length?shown.length+' / '+all.length:String(all.length);shown.forEach(function(n){var button=document.createElement('button');button.type='button';button.textContent=displayLabel(n);button.title=n.id;button.className=n.id===center?'active':'';button.addEventListener('click',function(){if(cur==='live'&&LIVE_FULL)renderLiveFocus(n.id);else{showNode(n);var d=160,r=1+d/Math.hypot(n.x||1,n.y||1,n.z||1);if(Graph)Graph.cameraPosition({x:(n.x||0)*r,y:(n.y||0)*r,z:(n.z||0)*r||d},n,900);}});list.appendChild(button);});}
+function indexFocusOptions(nodes){FOCUS_LOOKUP={};(nodes||[]).forEach(function(n){[n.id,n.name,n.label,n.lab].concat(Array.isArray(n.aliases)?n.aliases:[]).forEach(function(value){var key=focusKey(value);if(key&&!FOCUS_LOOKUP[key])FOCUS_LOOKUP[key]=n.id;});});var list=document.getElementById('focus-options');while(list.firstChild)list.removeChild(list.firstChild);(nodes||[]).slice().sort(function(a,b){return displayLabel(a).localeCompare(displayLabel(b));}).forEach(function(n){var option=document.createElement('option');option.value=displayLabel(n);option.label=n.id;list.appendChild(option);});}
+function resolveFocus(value){return FOCUS_LOOKUP[focusKey(value)]||String(value==null?'':value).trim();}
+function setView(v){cur=v;[].forEach.call(document.querySelectorAll('#seg button'),function(b){b.className=b.dataset.v===v?'on':'';});if(DATA[v])renderLabelList(DATA[v].nodes,v==='live'?window._focusId:null);if(Graph&&DATA[v]){Graph.graphData(graphDataForRender(DATA[v]));if(Graph.d3ReheatSimulation)Graph.d3ReheatSimulation();setTimeout(function(){try{Graph.zoomToFit(900,150);}catch(e){}},900);}}
+function focusOptions(){return {depth:Math.max(1,Math.min(4,+document.getElementById('depth').value||3)),maxNodes:Math.max(12,Math.min(500,+document.getElementById('budget').value||160)),direction:document.getElementById('direction').value||'both'};}
+function applySpacing(value){var spacing=Math.max(40,Math.min(180,+value||90)),out=document.getElementById('spacing-value');if(out)out.value=spacing,out.textContent=spacing;if(!Graph||!Graph.d3Force)return;var link=Graph.d3Force('link'),charge=Graph.d3Force('charge');if(link&&link.distance)link.distance(spacing);if(charge&&charge.strength)charge.strength(-Math.max(90,spacing*2.6));if(Graph.d3ReheatSimulation)Graph.d3ReheatSimulation();}
+// ChemField releases use compact ``s``/``t`` keys; force-graph views use
+// ``source``/``target``.  Accept both before neighbourhood traversal, or a
+// valid compact graph degenerates to one isolated focus node after any control
+// change.
+function edgeEnd(e,key){var value=e[key];if(value==null)value=key==='source'?e.s:e.t;return value&&typeof value==='object'?value.id:value;}
+function liveFocus(full,focus,opts){
+ var by={},degree={},out={},inc={};(full.nodes||[]).forEach(function(n){by[n.id]=n;degree[n.id]=0;out[n.id]=[];inc[n.id]=[];});
+ (full.links||[]).forEach(function(e){var source=edgeEnd(e,'source'),target=edgeEnd(e,'target');if(!by[source]||!by[target])return;degree[source]=(degree[source]||0)+1;degree[target]=(degree[target]||0)+1;out[source].push(target);inc[target].push(source);});
+ if(!by[focus]){focus=by['concept:dynamic-viscosity']?'concept:dynamic-viscosity':Object.keys(by).sort(function(a,b){return (degree[b]-degree[a])||a.localeCompare(b);})[0];}
+ var seen={};seen[focus]=true;var frontier=[focus],cut=false;
+ for(var step=0;step<opts.depth&&frontier.length;step++){
+  var next=[];frontier.forEach(function(id){var near=opts.direction==='out'?(out[id]||[]):opts.direction==='in'?(inc[id]||[]):(out[id]||[]).concat(inc[id]||[]);near.filter(function(x){return !seen[x];}).sort(function(a,b){return (degree[b]-degree[a])||a.localeCompare(b);}).forEach(function(x){if(Object.keys(seen).length>=opts.maxNodes){cut=true;return;}seen[x]=true;next.push(x);});});frontier=next;
+ }
+ var chosen=Object.keys(seen), chosenSet=seen, rows=(full.links||[]).filter(function(e){return chosenSet[edgeEnd(e,'source')]&&chosenSet[edgeEnd(e,'target')];}).map(function(e){return Object.assign({},e,{source:edgeEnd(e,'source'),target:edgeEnd(e,'target')});});
+ rows.sort(function(a,b){var ac=(a.source===focus||a.target===focus)?0:1,bc=(b.source===focus||b.target===focus)?0:1;return (ac-bc)||((degree[b.source]+degree[b.target])-(degree[a.source]+degree[a.target]))||String(a.rel).localeCompare(String(b.rel));});
+ var maxEdges=Math.max(opts.maxNodes*4,180);
+ if(rows.length>maxEdges){
+  // Preserve at least one visible relation for every selected node before
+  // applying the responsive edge cap; otherwise fringe nodes look isolated
+  // even though their traversal path exists in the full graph.
+  var required=[],requiredKeys={};
+  chosen.forEach(function(id){if(id===focus)return;for(var i=0;i<rows.length;i++){var edge=rows[i];if(edge.source!==id&&edge.target!==id)continue;var key=edge.source+'\\u0000'+edge.target+'\\u0000'+String(edge.rel||'');if(!requiredKeys[key]){requiredKeys[key]=true;required.push(edge);}break;}});
+  var compact=required.slice();rows.forEach(function(edge){if(compact.length>=maxEdges)return;var key=edge.source+'\\u0000'+edge.target+'\\u0000'+String(edge.rel||'');if(!requiredKeys[key]){requiredKeys[key]=true;compact.push(edge);}});
+  rows=compact.slice(0,maxEdges);cut=true;
+ }
+ return {center:focus,nodes:chosen.map(function(id){return by[id];}),links:rows,truncated:cut,settings:opts};
+}
+function renderLiveFocus(id){
+ if(!LIVE_FULL)return;var opts=focusOptions(),view=liveFocus(LIVE_FULL,resolveFocus(id),opts);window._focusId=view.center;var focusNode=view.nodes.filter(function(n){return n.id===view.center;})[0];document.getElementById('focus').value=displayLabel(focusNode)||view.center;DATA.live={nodes:view.nodes.map(function(n){return Object.assign({},n);}),links:view.links.map(function(e){return Object.assign({},e);})};setView('live');
+ try{history.replaceState(null,'','#node='+encodeURIComponent(view.center));}catch(e){};
+ pp.innerHTML=esc(tr('chemfieldFocus'))+' ✓ — <b>'+esc(view.center)+'</b> · '+view.nodes.length+'/'+LIVE_FULL.nodes.length+' '+esc(tr('nodes'))+' · '+view.links.length+'/'+LIVE_FULL.links.length+' '+esc(tr('relationships'))+' · '+opts.depth+' '+esc(tr('hops'))+' · '+esc(tr('budget'))+' '+opts.maxNodes+' · '+esc(opts.direction==='out'?tr('outgoing'):opts.direction==='in'?tr('incoming'):tr('both'))+(view.truncated?' · '+esc(tr('capped')):'')+LIVE_STATUS;
+}
+// P2P bootstrap: ChemField is pulled from the first reachable node, then the
 // same-origin snapshot. The peer nodes are OPERATOR-CONFIGURED in config.js
-// (window.MOLGANG_PEERS + window.MOLGANG_GRAPH_ENDPOINTS) — no host is hard-coded here.
+// (window.MOLGANG_PEERS + window.CHEMFIELD_GRAPH_ENDPOINTS) — no host is hard-coded here.
 // A molgang-served node sends CORS, so cross-origin retrieval between nodes works.
 var P2P_NODES=(Array.isArray(window.MOLGANG_PEERS)&&window.MOLGANG_PEERS.length)?window.MOLGANG_PEERS:[];
 var P2P_LABEL=P2P_NODES.length?' (P2P: '+P2P_NODES.map(function(n){return esc(n.name);}).join(' · ')+')':'';
-function loadLive(){pp.innerHTML='live chem-field laden…'+P2P_LABEL;var cfg=window.MOLGANG_GRAPH_ENDPOINTS;var paths=(Array.isArray(cfg)&&cfg.length?cfg:['explorer-graph.json','molgang/explorer-graph.json','/molgang/explorer-graph.json']).slice();
- (function tryp(i){if(i>=paths.length){pp.innerHTML='&#9888; geen explorer-graph.json gevonden (live chem-field niet beschikbaar hier)';return;}
-  fetch(paths[i]).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
-   var deg={};(d.edges||[]).forEach(function(e){deg[e.s]=(deg[e.s]||0)+1;deg[e.t]=(deg[e.t]||0)+1;});
-   var nodes=(d.nodes||[]).map(function(n){return {id:n.id,name:n.lab||n.id,color:authColor(n.by),val:3+Math.min(deg[n.id]||0,9),group:'chem-concept · by '+(n.by||'?'),desc:n.def||'',ml:n.ml};});
+function loadLive(){pp.innerHTML=esc(tr('loading'))+P2P_LABEL;var cfg=window.CHEMFIELD_GRAPH_ENDPOINTS||window.MOLGANG_GRAPH_ENDPOINTS;var paths=(Array.isArray(cfg)&&cfg.length?cfg:['explorer-graph.json','molgang/explorer-graph.json','/molgang/explorer-graph.json']).slice(),lastError='';
+ (function tryp(i){if(i>=paths.length){pp.innerHTML='&#9888; '+esc(tr('loadingFailed'))+(lastError?' — '+esc(lastError):'');return;}
+  fetch(paths[i],{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+   var rawLinks=d.links||d.edges||[];var deg={};rawLinks.forEach(function(e){var s=e.s||e.source,t=e.t||e.target;deg[s]=(deg[s]||0)+1;deg[t]=(deg[t]||0)+1;});
+   var nodes=(d.nodes||[]).map(function(n){var name=n.name||n.label||n.lab||n.id;return {id:n.id,name:name,label:n.label||name,lab:n.lab||'',aliases:Array.isArray(n.aliases)?n.aliases:[],color:n.color||authColor(n.by),val:n.val||3+Math.min(deg[n.id]||0,9),group:n.group||('chem-concept · by '+(n.by||'?')),desc:n.desc||n.def||'',ml:n.ml||n.labels,i18n:n.i18n||{},kw:n.kw||'',context:n.context||'',source_url:publicUrl(n.source_url)};});
    var ids={};nodes.forEach(function(n){ids[n.id]=1;});
-   var links=(d.edges||[]).filter(function(e){return ids[e.s]&&ids[e.t];}).map(function(e){return {source:e.s,target:e.t,rel:e.r,color:'#46526a'};});
-   var src=paths[i];var via=/^https?:\/\//.test(src)?src.split('/')[2]:'local snapshot';
-   DATA.live={nodes:nodes,links:links};setView('live');pp.innerHTML='live chem-field ✓ — '+nodes.length+' concepten · '+links.length+' links · via <b>'+esc(via)+'</b>'+P2P_LABEL+(d.name?' — '+esc(d.name):'');
-   if(window._focusId){setTimeout(function(){var fn=(Graph.graphData().nodes||[]).filter(function(x){return x.id===window._focusId||x.name===window._focusId;})[0];if(fn){var dd=140,r=1+dd/Math.hypot(fn.x||1,fn.y||1,fn.z||1);Graph.cameraPosition({x:(fn.x||0)*r,y:(fn.y||0)*r,z:(fn.z||0)*r||dd},fn,1500);showNode(fn);}},1400);}
-  }).catch(function(){tryp(i+1);});})(0);}
+   var links=rawLinks.map(function(e){var s=e.s||e.source,t=e.t||e.target;return {source:s,target:t,rel:e.r||e.rel,color:e.color||'#46526a',review_state:e.review_state,model_status:e.model_status,evidence_class:e.evidence_class,uncertainty:e.uncertainty,source_url:publicUrl(e.source_url)};}).filter(function(e){return ids[e.source]&&ids[e.target];});
+   var src=paths[i];var via=/^https?:\/\//.test(src)?src.split('/')[2]:(LANG==='nl'?'same-origin momentopname':'same-origin snapshot');
+   var rel=d.metadata&&d.metadata.release;var releaseText=rel?' · '+esc(rel.channel||'release')+' · '+esc(rel.replication_status||'unknown')+' · '+esc(rel.asserted_fact_count||0)+' '+esc(tr('sourceFacts'))+(rel.minimum_satisfied?' ✓':' / '+esc(rel.minimum_asserted_facts||'?')+' '+esc(tr('required'))):'';LIVE_STATUS=' · '+esc(tr('via'))+' <b>'+esc(via)+'</b>'+releaseText+P2P_LABEL+(d.name?' — '+esc(d.name):'');indexFocusOptions(nodes);LIVE_FULL={nodes:nodes,links:links};renderLiveFocus(window._focusId||'concept:dynamic-viscosity');
+  }).catch(function(err){var detail=(err&&((err.stack)||err.message))||String(err||'unknown error');window.__chemfieldLoadErrors=window.__chemfieldLoadErrors||[];window.__chemfieldLoadErrors.push({path:paths[i],detail:detail});lastError=detail;tryp(i+1);});})(0);}
 
-document.getElementById('kw').addEventListener('change',function(){KWON=this.checked;var st=document.getElementById('kwst');if(st)st.textContent=KWON?'aan':'uit';if(window._lastNode)showNode(window._lastNode);});
-document.getElementById('lang').addEventListener('change',function(){LANG=this.value;if(window._lastNode)showNode(window._lastNode);});
+function applyLanguage(lang){LANG=COPY[lang]?lang:'en';document.documentElement.lang=LANG;document.title=tr('title');document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=tr(el.dataset.i18n,el.textContent);});document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el){el.placeholder=tr(el.dataset.i18nPlaceholder,el.placeholder);});document.querySelectorAll('[data-i18n-title]').forEach(function(el){el.title=tr(el.dataset.i18nTitle,el.title);});document.querySelectorAll('[data-language]').forEach(function(el){el.setAttribute('aria-pressed',String(el.dataset.language===LANG));});document.getElementById('kwst').textContent=KWON?tr('on'):tr('off');document.getElementById('labelst').textContent=LABELSON?tr('on'):tr('off');try{localStorage.setItem('knitweb-language',LANG);}catch(e){}if(window._lastNode)showNode(window._lastNode);if(LIVE_FULL)renderLiveFocus(window._focusId);else renderLabelList((DATA[cur]||{}).nodes||[],null);}
+document.getElementById('kw').addEventListener('change',function(){KWON=this.checked;var st=document.getElementById('kwst');if(st)st.textContent=KWON?tr('on'):tr('off');if(window._lastNode)showNode(window._lastNode);else if(LIVE_FULL)renderLiveFocus(window._focusId);});
+document.getElementById('labels').addEventListener('change',function(){LABELSON=this.checked;var st=document.getElementById('labelst');if(st)st.textContent=LABELSON?tr('on'):tr('off');if(Graph)Graph.nodeLabel(function(n){return LABELSON?('<b>'+esc(displayLabel(n))+'</b><br><span class="dim">'+esc(n.id||'')+'</span>'):'';});});
+[].forEach.call(document.querySelectorAll('[data-language]'),function(button){button.addEventListener('click',function(){applyLanguage(button.dataset.language);});});
+document.getElementById('apply-focus').addEventListener('click',function(){renderLiveFocus(document.getElementById('focus').value.trim());});
+document.getElementById('focus').addEventListener('keydown',function(e){if(e.key==='Enter')renderLiveFocus(this.value.trim());});
+['depth','budget','direction'].forEach(function(id){document.getElementById(id).addEventListener('change',function(){if(id==='budget'){var budget=+this.value,depth=document.getElementById('depth');if(budget>=300&&+depth.value<4)depth.value='4';else if(budget>=160&&+depth.value<3)depth.value='3';}if(LIVE_FULL)renderLiveFocus(window._focusId);});});
+document.getElementById('spacing').addEventListener('input',function(){applySpacing(this.value);});
+document.getElementById('shrink-focus').addEventListener('click',function(){if(!LIVE_FULL){loadLive();return;}var depth=document.getElementById('depth'),budget=document.getElementById('budget'),levels=['48','96','160','300','500'],at=levels.indexOf(budget.value);if(+depth.value>1)depth.value=String(+depth.value-1);else if(at>0)budget.value=levels[at-1];renderLiveFocus(window._focusId);});
+document.getElementById('expand-focus').addEventListener('click',function(){if(!LIVE_FULL){loadLive();return;}var depth=document.getElementById('depth'),budget=document.getElementById('budget'),levels=['48','96','160','300','500'],at=levels.indexOf(budget.value);if(+depth.value<4)depth.value=String(+depth.value+1);else if(at>=0&&at<levels.length-1)budget.value=levels[at+1];renderLiveFocus(window._focusId);});
+document.getElementById('reset-focus').addEventListener('click',function(){document.getElementById('focus').value='concept:dynamic-viscosity';document.getElementById('depth').value='3';document.getElementById('budget').value='160';document.getElementById('direction').value='both';renderLiveFocus('concept:dynamic-viscosity');});
 [].forEach.call(document.querySelectorAll('#seg button'),function(b){b.addEventListener('click',function(){var v=b.dataset.v;if(v==='live'&&!DATA.live){loadLive();}else{setView(v);}});});
+try{applyLanguage(localStorage.getItem('knitweb-language')||'en');}catch(e){applyLanguage('en');}
 
 // WebXR state
 var renderer=null,scene=null,camera=null,controllers=[],controllerGrips=[],rays=[],xrHitTestSource=null;
@@ -164,12 +235,23 @@ function setupVR(){
   renderer.xr.enabled=true;
   var hint=document.getElementById('xr-hint');
   var btn=VRButton.createButton(renderer);
-  btn.style.position='fixed';
-  btn.style.bottom='18px';
-  btn.style.right='18px';
-  btn.style.zIndex='10001';
-  document.getElementById('vrbtn').innerHTML='';
-  document.getElementById('vrbtn').appendChild(btn);
+  // VRButton ships with fixed, centred positioning.  Make it a flex child so
+  // the Immersive Lab link sits directly beside the capability state.
+  btn.style.position='static';
+  btn.style.bottom='auto';
+  btn.style.right='auto';
+  btn.style.left='auto';
+  btn.style.width='auto';
+  btn.style.zIndex='auto';
+  var vrContainer=document.getElementById('vrbtn');
+  vrContainer.innerHTML='';
+  vrContainer.appendChild(btn);
+  var labLink=document.createElement('a');
+  labLink.id='immersive-lab-link';
+  labLink.href='lab-immersive.html';
+  labLink.dataset.i18n='immersiveLab';
+  labLink.textContent=tr('immersiveLab');
+  vrContainer.appendChild(labLink);
   if(navigator.xr&&navigator.xr.isSessionSupported){
     navigator.xr.isSessionSupported('immersive-vr').then(function(ok){hint.style.display=ok?'block':'none';}).catch(function(){hint.style.display='none';});
   }else{
@@ -274,20 +356,38 @@ function onSqueezeEnd(e){
 function initGraph(){
   if(typeof ForceGraph3D==='undefined'){pp.innerHTML='&#9888; 3d-force-graph niet geladen';return;}
   var el=document.getElementById('graph');
-  Graph=ForceGraph3D()(el).width(window.innerWidth).height(window.innerHeight).backgroundColor('#0e1117').graphData(DATA.plugins)
+  Graph=ForceGraph3D()(el).width(window.innerWidth).height(window.innerHeight).backgroundColor('#0e1117').graphData(graphDataForRender(DATA.plugins))
     .nodeColor(function(n){return n.color;}).nodeVal(function(n){return n.val;}).nodeOpacity(0.95).nodeResolution(16)
-    .nodeLabel(function(n){return '<b>'+esc(nm(n))+'</b>';})
+    .nodeLabel(function(n){return LABELSON?('<b>'+esc(displayLabel(n))+'</b><br><span class="dim">'+esc(n.id||'')+'</span>'):'';})
     .linkColor(function(l){return l.color;}).linkOpacity(0.5).linkWidth(0.9).linkHoverPrecision(10)
     .linkLabel(function(l){return l.rel?('<b style="color:#ffd479">'+esc(rl(l.rel))+'</b>'+(l.phrase?' &mdash; '+esc(l.phrase):'')):'';})
-    .onNodeHover(showNode).onLinkHover(showLink)
-    .onNodeClick(function(node){var d=160,r=1+d/Math.hypot(node.x||1,node.y||1,node.z||1);Graph.cameraPosition({x:(node.x||0)*r,y:(node.y||0)*r,z:(node.z||0)*r||d},node,1500);showNode(node);});
-  window.addEventListener('resize',function(){Graph.width(window.innerWidth).height(window.innerHeight);});
-  setTimeout(function(){try{Graph.zoomToFit(700,60);}catch(e){}},700);
-  // Embed/deep-link: #live auto-loads the live chem-field; #node=<id> is a wiki-style
-  // deep-link from a game page — load live, then centre + open that knot.
+    .cooldownTicks(70).onNodeHover(showNode).onLinkHover(showLink)
+    .onNodeClick(function(node,event){if(cur==='live'&&LIVE_FULL&&event&&event.shiftKey){renderLiveFocus(node.id);showNode(node);return;}var d=160,r=1+d/Math.hypot(node.x||1,node.y||1,node.z||1);Graph.cameraPosition({x:(node.x||0)*r,y:(node.y||0)*r,z:(node.z||0)*r||d},node,1500);showNode(node);});
+  window.__chemfieldGraph=Graph;applySpacing(document.getElementById('spacing').value);window.addEventListener('resize',function(){Graph.width(window.innerWidth).height(window.innerHeight);});
+  // OrbitControls' native wheel step varies between mouse, trackpad and
+  // browser. Use one bounded, device-normalised zoom path for predictable
+  // in/out scrolling while leaving rotate and pan untouched.
+  try{
+    var wheelCanvas=Graph.renderer().domElement,wheelControls=Graph.controls();
+    if(wheelControls)wheelControls.enableZoom=false;
+    wheelCanvas.addEventListener('wheel',function(e){
+      if(e.target!==wheelCanvas)return;
+      var delta=e.deltaY*(e.deltaMode===1?16:1),target=wheelControls&&wheelControls.target;
+      if(!target||!camera)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      var offset=camera.position.clone().sub(target),distance=offset.length();
+      var next=Math.max(40,Math.min(4000,distance*Math.exp(delta*0.0012)));
+      if(distance>0)camera.position.copy(target).add(offset.multiplyScalar(next/distance));
+      if(wheelControls&&wheelControls.update)wheelControls.update();
+    },{passive:false,capture:true});
+  }catch(e){console.warn('Wheel zoom setup failed',e);}
+  setTimeout(function(){try{Graph.zoomToFit(900,160);}catch(e){}},700);
+  // ChemField itself begins in the live explorer. #node=<id> additionally
+  // centres that node once the source-aware graph has loaded.
   var h=decodeURIComponent(location.hash||'');
   if(h.indexOf('#node=')===0){ window._focusId=h.slice(6); loadLive(); }
   else if(h==='#live'){ loadLive(); }
+  else{ loadLive(); }
 
   // Access Three.js internals for WebXR
   try{
@@ -297,11 +397,11 @@ function initGraph(){
     if(renderer && scene && camera && 'xr' in renderer){
       setupVR();
     }else{
-      document.getElementById('enter-vr').textContent='VR niet beschikbaar';
+      document.getElementById('enter-vr').textContent=tr('vrUnavailable');
     }
   }catch(err){
     console.warn('WebXR setup failed',err);
-    document.getElementById('enter-vr').textContent='VR niet beschikbaar';
+    document.getElementById('enter-vr').textContent=tr('vrUnavailable');
   }
 }
 

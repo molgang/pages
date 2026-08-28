@@ -109,6 +109,7 @@ def make_pouw_certificate(
     holder: str | None = None,
     issued: str | None = None,
     pls_balance: int | None = None,
+    knowledge_asset: dict | None = None,
 ) -> str:
     """Render a PoUW certificate PDF for one wallet and return ``out_path``.
 
@@ -128,6 +129,9 @@ def make_pouw_certificate(
         pls_balance:  optional live wallet balance. Proposer rewards mean a peer can hold a
                       large PLS balance with 0 staked votes, so when given the headline panel
                       shows BOTH figures — never a lone misleading "0 PLS".
+        knowledge_asset: optional immutable ChemField/knowledge-graph descriptor
+                      (schema, SHA-256, node and relation counts).  This is public
+                      provenance, never wallet-secret material.
 
     Returns:
         ``out_path``.
@@ -263,6 +267,26 @@ def make_pouw_certificate(
               "This document is safe to share as proof of useful work.")
     pdf.ln(3)
 
+    # ── Knowledge asset binding (ChemField) ───────────────────────────────
+    if knowledge_asset:
+        pdf.set_font("Helvetica", "B", 11)
+        pdf.set_text_color(*_INK)
+        pdf.cell(0, 7, _latin("ChemField knowledge asset"), new_x="LMARGIN", new_y="NEXT")
+        if knowledge_asset.get("schema"):
+            _kv(pdf, "Schema", str(knowledge_asset["schema"]))
+        if knowledge_asset.get("sha256"):
+            _kv(pdf, "Content SHA-256", str(knowledge_asset["sha256"]))
+        counts = []
+        if knowledge_asset.get("nodes") is not None:
+            counts.append(f"{knowledge_asset['nodes']} nodes")
+        if knowledge_asset.get("relations") is not None:
+            counts.append(f"{knowledge_asset['relations']} relations")
+        if counts:
+            pdf.set_font("Helvetica", "", 9)
+            pdf.set_text_color(*_MUTED)
+            pdf.cell(0, 5, _latin("  ".join(counts)), new_x="LMARGIN", new_y="NEXT")
+        pdf.ln(3)
+
     # ── Provenance (OriginTrail UAL) ──────────────────────────────────────
     pdf.set_font("Helvetica", "B", 11)
     pdf.set_text_color(*_INK)
@@ -308,7 +332,8 @@ def make_pouw_certificate(
 def certificate_for_node(node, *, out_path: str, pulses_used: int | None = None,
                          work_summary: dict | None = None, provenance: dict | None = None,
                          holder: str | None = None, faucet_pulses: int | None = None,
-                         include_private_key: bool = False) -> str:
+                         include_private_key: bool = False,
+                         knowledge_asset: dict | None = None) -> str:
     """Build a PoUW certificate from a knitweb ``AccountNode`` (e.g. a standalone wallet).
 
     ``pulses_used`` defaults to ``faucet_pulses - node.balance("PLS")`` (clamped >=0) when a
@@ -331,4 +356,5 @@ def certificate_for_node(node, *, out_path: str, pulses_used: int | None = None,
         provenance=provenance,
         out_path=out_path,
         holder=holder,
+        knowledge_asset=knowledge_asset,
     )

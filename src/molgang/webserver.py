@@ -472,9 +472,19 @@ def make_handler(bar: Bar, pulse_host: dict | None = None, cors: str | None = "*
                 return self._json(200, monitor.kg_tension())
             if path == "/api/monitor/kg/subgraph":          # focused graph for the viz
                 term = (q.get("term") or [""])[0]
-                depth = int((q.get("depth") or ["2"])[0])
+                def _focus_int(name, default):
+                    try:
+                        return int((q.get(name) or [str(default)])[0])
+                    except (TypeError, ValueError):
+                        return default
+                depth = _focus_int("depth", 2)
+                max_nodes = _focus_int("max_nodes", 120)
+                max_edges = _focus_int("max_edges", 360)
+                direction = (q.get("direction") or ["both"])[0]
                 langs = q.get("lang")
-                sg = monitor.kg_subgraph(term, depth, set(langs) if langs else None)
+                sg = monitor.kg_subgraph(term, depth, set(langs) if langs else None,
+                                         max_nodes=max_nodes, max_edges=max_edges,
+                                         direction=direction)
                 if sg is None:
                     return self._json(404, {"error": f"term not in graph: {term!r}"})
                 return self._json(200, sg)
@@ -532,10 +542,21 @@ def make_handler(bar: Bar, pulse_host: dict | None = None, cors: str | None = "*
                     return self._json(200, relay.pull())
                 if path == "/api/certificate":
                     import hashlib
+                    import json
                     import tempfile
+                    from pathlib import Path
 
                     from .certificate import make_pouw_certificate
                     d = bar.certificate_data(b["sid"])
+                    knowledge_asset = None
+                    graph_path = Path(__file__).resolve().parents[2] / "web" / "explorer-graph.json"
+                    if graph_path.exists():
+                        raw_graph = graph_path.read_bytes()
+                        graph = json.loads(raw_graph)
+                        knowledge_asset = {"schema": graph.get("schema", "unknown"),
+                                           "sha256": hashlib.sha256(raw_graph).hexdigest(),
+                                           "nodes": len(graph.get("nodes", [])),
+                                           "relations": len(graph.get("links", graph.get("edges", [])))}
                     with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as fh:
                         out = fh.name
                     make_pouw_certificate(
@@ -543,7 +564,7 @@ def make_handler(bar: Bar, pulse_host: dict | None = None, cors: str | None = "*
                         private_key="", include_private_key=False,
                         pulses_used=d["pulses_used"], pls_balance=d.get("pls_balance"),
                         work_summary=d["work_summary"], provenance=d["provenance"],
-                        holder=d["holder"], out_path=out)
+                        holder=d["holder"], out_path=out, knowledge_asset=knowledge_asset)
                     with open(out, "rb") as fh:
                         body = fh.read()
                     os.unlink(out)

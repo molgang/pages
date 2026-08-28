@@ -260,7 +260,13 @@ function renderTutorial() {
 // ---- walk-in ----
 async function boot() {
   setupTutorialUi();
-  const avs = (await api("/api/state")).avatars || [];
+  const state = await api("/api/state");
+  // The bar must remain enterable while the optional API is restarting. Keep
+  // a local avatar fallback instead of aborting boot before the click handler
+  // is installed (the old behaviour looked like a dead Walk in button).
+  const avs = Array.isArray(state?.avatars) && state.avatars.length
+    ? state.avatars
+    : [{ id: "validator-owl", name: "Chemist" }];
   $("avatars").innerHTML = "";
   avs.forEach((a, i) => {
     const b = document.createElement("button");
@@ -274,7 +280,7 @@ async function boot() {
     };
     $("avatars").appendChild(b);
   });
-  chosenAvatar = avs[0].id;
+  chosenAvatar = avs[0]?.id || "validator-owl";
   $("go").onclick = walkIn;
   if (!sid && !tutorialDone()) startTutorial();
   if (sid) { $("enter").classList.add("hidden"); start(); }
@@ -283,7 +289,8 @@ async function boot() {
 async function walkIn() {
   const name = $("name").value.trim() || "guest";
   const res = await api("/api/join", "POST", { name, avatar: chosenAvatar, device: DEVICE_ID });
-  if (res.error) { showToast(res.error); return; }
+  if (res?.error) { showToast(res.error); return; }
+  if (!res?.sid) { showToast(t("err.failed", { status: "join" }) || "Unable to join the bar"); return; }
   sid = res.sid; localStorage.setItem("molgang_sid", sid);
   localStorage.setItem("molgang_name", name);
   if (chosenAvatar) localStorage.setItem("molgang_avatar", chosenAvatar);

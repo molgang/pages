@@ -77,6 +77,24 @@ def test_neighbors_path_subgraph():
     assert label_langs == {"label:en"}
 
 
+def test_subgraph_focus_settings_are_bounded_and_deterministic():
+    g = graphx.build_from_web(_store())
+    sg = graphx.subgraph(g, "H2O", depth=99, max_nodes=2, max_edges=1,
+                         direction="sideways")
+    assert sg["settings"] == {"depth": 4, "max_nodes": 2, "max_edges": 1,
+                              "direction": "both"}
+    assert len(sg["nodes"]) == 2 and len(sg["edges"]) <= 1
+    assert sg["truncated"]
+
+
+def test_subgraph_direction_limits_traversal():
+    g = graphx.build_from_web(_store())
+    inbound = graphx.subgraph(g, "oxygen", depth=1, direction="in")
+    assert {n["id"] for n in inbound["nodes"]} >= {"oxygen", "H2O"}
+    outbound = graphx.subgraph(g, "oxygen", depth=1, direction="out")
+    assert "H2O" not in {n["id"] for n in outbound["nodes"]}
+
+
 def test_load_graph_falls_back_to_sample(tmp_path):
     g, source = explorer.load_graph(str(tmp_path / "missing.json"),
                                     str(tmp_path / "missing-world.json"))

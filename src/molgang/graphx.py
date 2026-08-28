@@ -502,33 +502,88 @@ def concept(g: nx.DiGraph, key: str) -> dict | None:
     }
 
 
-def subgraph(g: nx.DiGraph, term: str, depth: int = 2, *, langs=None,
-             max_nodes: int = 120) -> dict | None:
-    """A focused ego-subgraph around ``term`` (nodes+edges JSON) for the visualisation.
+FOCUS_MAX_DEPTH = 4
+FOCUS_MAX_NODES = 500
+FOCUS_MAX_EDGES = 1_500
+FOCUS_DIRECTIONS = frozenset(("both", "in", "out"))
 
-    BFS outward to ``depth`` hops over the undirected view, capped at ``max_nodes`` so the
-    client stays interactive. If ``langs`` is given (a set of language codes), only
-    ``label:<lang>`` edges for those languages are kept (concept relations always kept).
+
+def focus_settings(depth: int = 2, max_nodes: int = 120, max_edges: int = 360,
+                   direction: str = "both") -> dict:
+    """Normalise the bounded NetworkX settings used by an interactive focus view.
+
+    The source graph may be large, but visual/API callers must not accidentally request an
+    unbounded ego graph.  Keeping these limits here (rather than only in a browser) gives
+    every renderer the same safe, deterministic contract.
+    """
+    try:
+        depth = int(depth)
+    except (TypeError, ValueError):
+        depth = 2
+    try:
+        max_nodes = int(max_nodes)
+    except (TypeError, ValueError):
+        max_nodes = 120
+    try:
+        max_edges = int(max_edges)
+    except (TypeError, ValueError):
+        max_edges = 360
+    direction = str(direction or "both").lower()
+    if direction not in FOCUS_DIRECTIONS:
+        direction = "both"
+    return {
+        "depth": max(0, min(FOCUS_MAX_DEPTH, depth)),
+        "max_nodes": max(1, min(FOCUS_MAX_NODES, max_nodes)),
+        "max_edges": max(0, min(FOCUS_MAX_EDGES, max_edges)),
+        "direction": direction,
+    }
+
+
+def _focus_neighbours(g: nx.DiGraph, node, direction: str):
+    """Neighbour iterator for a directed focus traversal, including MultiDiGraphs."""
+    if direction == "out":
+        return g.successors(node)
+    if direction == "in":
+        return g.predecessors(node)
+    # Do not materialise an undirected graph for every focused request.
+    return set(g.successors(node)).union(g.predecessors(node))
+
+
+def subgraph(g: nx.DiGraph, term: str, depth: int = 2, *, langs=None,
+             max_nodes: int = 120, max_edges: int = 360,
+             direction: str = "both") -> dict | None:
+    """Return a deterministic, budgeted NetworkX ego graph around ``term``.
+
+    ``direction`` can be ``both`` (default), ``out`` or ``in``.  Nodes at the same BFS
+    distance are ranked by degree then stable node text, so a cap selects the same focus
+    on every peer.  ``max_edges`` is applied after language filtering: only this compact
+    view is intended for interactive rendering; the authoritative graph is unchanged.
     """
     term = resolve(g, term)
     if term is None:
         return None
-    und = g.to_undirected(as_view=True)
+    settings = focus_settings(depth, max_nodes, max_edges, direction)
     seen = {term}
     frontier = [term]
-    for _ in range(max(1, depth)):
+    nodes_truncated = False
+    for _ in range(settings["depth"]):
         nxt = []
         for node in frontier:
-            for nb in und.neighbors(node):
+            candidates = sorted(
+                (nb for nb in _focus_neighbours(g, node, settings["direction"]) if nb not in seen),
+                key=lambda nb: (-g.degree(nb), str(nb)),
+            )
+            for nb in candidates:
                 if nb not in seen:
                     seen.add(nb)
                     nxt.append(nb)
-                    if len(seen) >= max_nodes:
+                    if len(seen) >= settings["max_nodes"]:
+                        nodes_truncated = True
                         break
-            if len(seen) >= max_nodes:
+            if len(seen) >= settings["max_nodes"]:
                 break
         frontier = nxt
-        if len(seen) >= max_nodes or not frontier:
+        if len(seen) >= settings["max_nodes"] or not frontier:
             break
 
     sub = g.subgraph(seen)
@@ -542,9 +597,13 @@ def subgraph(g: nx.DiGraph, term: str, depth: int = 2, *, langs=None,
             "formula": d.get("formula"),
             "center": nbr == term,
         })
-    edges = []
+    edge_rows = []
     seen_edges: set[tuple] = set()
     for u, v, d in sub.edges(data=True):
+        if settings["direction"] == "out" and u not in seen:
+            continue
+        if settings["direction"] == "in" and v not in seen:
+            continue
         rel = d.get("relation", "links")
         if (u, v, rel) in seen_edges:   # collapse parallel woven knits for the viz
             continue
@@ -557,12 +616,20 @@ def subgraph(g: nx.DiGraph, term: str, depth: int = 2, *, langs=None,
         else:
             kind = "rel"
         f = _edge_fiber(d)
-        edges.append({"from": u, "to": v, "relation": rel,
-                      "weight": d.get("weight", 1), "kind": kind,
-                      "tension_band": T.CONTESTED if T.is_snap(f) else T.band(f),
-                      "tautness": T.tautness(f), "cost": T.edge_cost(f)})
-    return {"center": term, "depth": depth, "nodes": nodes, "edges": edges,
-            "truncated": len(seen) >= max_nodes}
+        edge_rows.append({"from": u, "to": v, "relation": rel,
+                          "weight": d.get("weight", 1), "kind": kind,
+                          "tension_band": T.CONTESTED if T.is_snap(f) else T.band(f),
+                          "tautness": T.tautness(f), "cost": T.edge_cost(f)})
+    edge_rows.sort(key=lambda e: (
+        0 if term in (e["from"], e["to"]) else 1,
+        -int(e["weight"]), e["relation"], str(e["from"]), str(e["to"]),
+    ))
+    edges_truncated = len(edge_rows) > settings["max_edges"]
+    edges = edge_rows[:settings["max_edges"]]
+    return {"center": term, "depth": settings["depth"], "nodes": nodes, "edges": edges,
+            "truncated": nodes_truncated or edges_truncated,
+            "truncation": {"nodes": nodes_truncated, "edges": edges_truncated},
+            "settings": settings}
 
 
 def _stable_node_bucket(node, n_shards: int) -> int:

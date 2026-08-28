@@ -166,8 +166,10 @@ class Monitor:
     def kg_tension(self) -> dict:
         return graphx.tension_stats(self._g)
 
-    def kg_subgraph(self, term: str, depth: int = 2, langs=None) -> dict | None:
-        return graphx.subgraph(self._g, term, depth, langs=langs)
+    def kg_subgraph(self, term: str, depth: int = 2, langs=None, *, max_nodes: int = 120,
+                    max_edges: int = 360, direction: str = "both") -> dict | None:
+        return graphx.subgraph(self._g, term, depth, langs=langs, max_nodes=max_nodes,
+                               max_edges=max_edges, direction=direction)
 
     def kg_concept(self, key: str) -> dict | None:
         return graphx.concept(self._g, key)

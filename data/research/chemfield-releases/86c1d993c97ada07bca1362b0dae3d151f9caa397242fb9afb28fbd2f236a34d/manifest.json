@@ -1,0 +1,48 @@
+{
+  "anchor_receipt": {
+    "beat_cid": "bafyreigeipp3nhnwlnvcwrjc3e562wwfgr6hqyj2z7xvyzjfajicsnruoe",
+    "epoch": 20663,
+    "external_ref": "bafyreicabs7dbhezh747am7lng7l7x7sepagro6lwq3wzk5uxzrwdpkaf4",
+    "notary": "pls1achys2bo6x2lnjg3ceoxmxbdbvrn6g36vy",
+    "notary_pub": "02c8ccdc811376362d074269f869647e59791f35476039829bd23fb4b58aed46a3",
+    "sig": "304502203fce9510d0f23a87d94a9bfd5dc2a33168045e666551dc20a352181cebdff1bd022100b1de361d5f83d45898661cd7f1b7c98bf406fd83eae8ece1ced482c86c4ddaa6",
+    "state_root": "e151fc84971ecece5b46881512fab7b487f97677c2debf001069f98804cbc221",
+    "target": "local",
+    "timestamp": 1785353198,
+    "verified": true
+  },
+  "asserted_fact_count": 5,
+  "derived_relation_count": 0,
+  "fabric_checkpoint_cid": "bafyreidgiejnokkmuyazu6tsask5eesqf32hdeii4h5y56tavzoo5xlzlq",
+  "fabric_state_root": "e151fc84971ecece5b46881512fab7b487f97677c2debf001069f98804cbc221",
+  "fact_cids": [
+    "bafyreiailymzkn3zhiekos33kdp52vjlkexgih4gxilhwxm4lrfqc6stdm",
+    "bafyreia2ierbbl5p4362qdl74nrogbxquhtyvreuiyhzgzgwjtszg5pqvm",
+    "bafyreib3u3j3xn42emqvgv4skma2zpozxtazf6pcaxjl56bnfizgq2xec4",
+    "bafyreid7kogg72ke7i4u5ir7jdjnqk2lhv7rda5maxwpvhavsgl4d67t6m",
+    "bafyreibxsaxm6xiy2qlawkjomwgonefy72g7ev5rjqc2hz5dzae44hutfi"
+  ],
+  "gither_index_root": "sha256:527c8f9990a414a195f3f2c28058e64ae5587a597576b7c8be9f8dff583783db",
+  "minimum_asserted_facts": 10000,
+  "minimum_satisfied": false,
+  "published_at": 1785353198,
+  "publisher": {
+    "address": "pls1achys2bo6x2lnjg3ceoxmxbdbvrn6g36vy",
+    "pls_balance": 0,
+    "public_key": "02c8ccdc811376362d074269f869647e59791f35476039829bd23fb4b58aed46a3"
+  },
+  "pulse_beat_cid": "bafyreigeipp3nhnwlnvcwrjc3e562wwfgr6hqyj2z7xvyzjfajicsnruoe",
+  "pulse_epoch": 20663,
+  "release_channel": "publisher_attested",
+  "release_id": "86c1d993c97ada07bca1362b0dae3d151f9caa397242fb9afb28fbd2f236a34d",
+  "replication_status": "published_pending_replication",
+  "schema": "molgang.chemfield-release.v1",
+  "signature": "3045022100c67143c4452572c7b826e342e24030d0ee6a4ed368980f5c59d6e21c55506695022039aaaa32e21767911f8de787d795c7fd7888a5c7b1105f7ec6db2b14fc230c74",
+  "source_cids": [
+    "bafyreic4cidumirvhjlb6ln7loem72xid5kiarz4g7cun6j5wmkbpm4is4",
+    "bafyreic5bseoxm5zcb62zb5nseerbjgpbeum2z2z6mw6karxyyhxyynq5i",
+    "bafyreicjysfjmfk2zbxfv63dmtvofvoke6tpqsxsbnlkexepmad6wq7lsi",
+    "bafyreie54kfhxcgdmza24doj3qf64dxz5m6asw2cur6sj36nwl2g3o6e7e",
+    "bafyreihvh2dcrvb342wulabfh77fmilxoe6a6ronpcanwipztvr4ayuk2q"
+  ]
+}

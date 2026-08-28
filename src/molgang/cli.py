@@ -155,13 +155,25 @@ def certificate(argv: list[str]) -> int:
                     help="required with --private; confirms this bearer PDF exposes wallet control")
     ap.add_argument("--faucet", type=int, default=FAUCET_PULSES,
                     help="faucet baseline for pulses_used = faucet - balance (default the molgang faucet)")
+    ap.add_argument("--chemfield-graph", default=None,
+                    help="optional ChemField explorer-graph.json to bind by content hash")
     a = ap.parse_args([x for x in argv if x != "certificate"])
     if a.private and not a.confirm_private_key_export:
         ap.error("--private requires --confirm-private-key-export because the PDF becomes a bearer key")
     node = load_node(a.wallet)
+    knowledge_asset = None
+    if a.chemfield_graph:
+        import hashlib
+        import json
+        raw = open(a.chemfield_graph, "rb").read()
+        graph = json.loads(raw)
+        knowledge_asset = {"schema": graph.get("schema", "unknown"),
+                           "sha256": hashlib.sha256(raw).hexdigest(),
+                           "nodes": len(graph.get("nodes", [])),
+                           "relations": len(graph.get("links", graph.get("edges", [])))}
     out = certificate_for_node(
         node, out_path=a.out, faucet_pulses=a.faucet, holder=a.holder,
-        include_private_key=a.private,
+        include_private_key=a.private, knowledge_asset=knowledge_asset,
     )
     used = max(0, a.faucet - node.balance("PLS"))
     print(f"  🏅 PoUW certificate → {out}")

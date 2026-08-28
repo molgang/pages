@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>MOLGANG · The Bench — immersive chemistry lab</title>
+<script src="config.js"></script>
 <style>
   :root { --ink:#eaf0f6; --dim:#8a97a6; --accent:#37d6a8; --line:#232c38; }
   * { box-sizing:border-box; }
@@ -632,11 +633,15 @@ Promise.all([
   boot();
 }).catch(e=>showErr('Could not load lab data ('+e+'). Serve via `molgang serve` so /data/*.json resolves.'));
 
-// ChemField element facts: index the knowledge-graph's element nodes (element:<Sym>).
+// ChemField element facts: use the configured canonical graph first.  This is
+// shared with the 3D graph and preserves element:<Sym> deep links.
 let EGRAPH={};
-fetch('explorer-graph.json').then(r=>r.ok?r.json():fetch('../molgang/explorer-graph.json').then(r2=>r2.json()))
-  .then(d=>{ (d.nodes||[]).forEach(n=>{ if(String(n.id).startsWith('element:')) EGRAPH[n.id.slice(8)]={lab:n.lab, def:n.def}; }); })
-  .catch(()=>{});
+const CHEMFIELD_SOURCES=(window.CHEMFIELD_GRAPH_ENDPOINTS||['explorer-graph.json','../molgang/explorer-graph.json']).slice();
+(function loadChemField(i){ if(i>=CHEMFIELD_SOURCES.length)return;
+  fetch(CHEMFIELD_SOURCES[i]).then(r=>{if(!r.ok)throw Error('unavailable');return r.json();})
+    .then(d=>{ (d.nodes||[]).forEach(n=>{ if(String(n.id).startsWith('element:')) EGRAPH[n.id.slice(8)]={lab:n.lab, def:n.def}; }); })
+    .catch(()=>loadChemField(i+1));
+})(0);
 
 // ---------- reactive loop: join → propose → BFT settle → earn PLS -------------
 // The Bench is playable when served by `molgang serve` (same-origin API); on a
